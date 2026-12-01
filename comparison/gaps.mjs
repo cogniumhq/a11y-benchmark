@@ -125,6 +125,39 @@ export function reclassifiedCases(exported, baselineCases) {
   return changes;
 }
 
+/** Scored cases whose export row carries no classification of its own.
+ *
+ * These are exactly the rows `reclassifiedCases` skips, because there is nothing to
+ * compare the baseline against. Skipping them is right; reporting the result as agreement
+ * is not. An export made before the importer carried `mode` produces the same bytes and
+ * the same exit code as an export that was checked and found to agree, so the artifact
+ * states that the corpus did not move when nothing ever looked. These ids are what the
+ * report has to disclose in place of that claim.
+ */
+export function unclassifiedCases(exported, baselineCases) {
+  const byId = new Map(exported.cases.map((row) => [row.id, row]));
+  return baselineCases
+    .filter((base) => {
+      const found = byId.get(base.id);
+      return found !== undefined && found.mode === undefined;
+    })
+    .map((base) => base.id);
+}
+
+/** Cases the run reports that the baseline has no row for.
+ *
+ * The baseline supplies the case list, so these rows are scored as nothing and move no
+ * denominator — that is deliberate, and a growing corpus produces them routinely. But
+ * today they are invisible. A renamed case produces two halves: a baseline row with no
+ * candidate row, which is an error and fails the run, and a candidate row with no baseline
+ * row, which is silent. The reader gets the alarm without the explanation. Listing them
+ * is additive and fails nothing.
+ */
+export function candidateOnlyCases(baselineCases, candidateRows) {
+  const known = new Set(baselineCases.map((row) => row.id));
+  return candidateRows.filter((row) => !known.has(row.id)).map((row) => row.id);
+}
+
 export function standingMisses(rows) {
   const byCriterion = new Map();
   let cases = 0;
@@ -177,10 +210,34 @@ export function renderReport(report) {
     if (!tool.falsePositives.length) lines.push('None.');
     for (const difference of tool.falsePositives) lines.push(`- ${fmt(difference)}`);
     lines.push('');
-    lines.push(`### Reclassified by the corpus since the baseline (${tool.reclassified.length})`);
+    // The count in this heading is a claim about the corpus. It may only be stated when
+    // every scored case was actually comparable; otherwise the heading says so.
+    const unchecked = tool.unclassified.length;
+    if (unchecked === 0) {
+      lines.push(`### Reclassified by the corpus since the baseline (${tool.reclassified.length})`);
+    } else if (unchecked === tool.scored_cases) {
+      lines.push('### Reclassified by the corpus since the baseline (not checked)');
+    } else {
+      lines.push(`### Reclassified by the corpus since the baseline (${tool.reclassified.length}; not checked on ${unchecked} of ${tool.scored_cases} scored cases)`);
+    }
     lines.push('');
+    if (unchecked > 0) {
+      lines.push(`${unchecked} of the ${tool.scored_cases} scored cases carry no classification in this export, so the baseline's was used for them and corpus reclassification was NOT checked there. `
+        + 'A short or empty list below is not evidence that the corpus did not move. Re-import the export with an importer that carries a `mode` and a `declared_criteria` per case.');
+      lines.push('');
+      const shown = tool.unclassified.slice(0, 20);
+      const rest = tool.unclassified.length - shown.length;
+      lines.push(`Not checked: ${shown.join(', ')}${rest > 0 ? `, and ${rest} more` : ''}`);
+      lines.push('');
+    }
     if (!tool.reclassified.length) {
-      lines.push('None. The baseline and this run classify every scored case the same way.');
+      if (unchecked === 0) {
+        lines.push('None. The baseline and this run classify every scored case the same way.');
+      } else if (unchecked === tool.scored_cases) {
+        lines.push('No scored case was checked.');
+      } else {
+        lines.push('None among the cases that were checked.');
+      }
     } else {
       lines.push('These cases are scored as the corpus of THIS RUN declares them, not as the published baseline did.');
       lines.push('The baseline column is what the old figures counted; it is why a count can move without the product changing.');
@@ -194,6 +251,16 @@ export function renderReport(report) {
           : '';
         lines.push(`- ${change.id} [${mode}] declares ${change.baseline_criteria.join(',') || '-'} -> ${change.run_criteria.join(',') || '-'}${fp}`);
       }
+    }
+    lines.push('');
+    lines.push(`### In this run but not in the baseline (${tool.candidate_only.length})`);
+    lines.push('');
+    if (!tool.candidate_only.length) {
+      lines.push('None.');
+    } else {
+      lines.push('The baseline supplies the case list, so these rows are scored as nothing and move no denominator. They are listed because they are otherwise invisible: a rename shows up only as the missing baseline row, which fails the run with no explanation beside it.');
+      lines.push('');
+      for (const id of tool.candidate_only) lines.push(`- ${id}`);
     }
     lines.push('');
     lines.push(`### Standing misses (${tool.standing.completeMisses} known-defect cases still match nothing)`);
@@ -216,6 +283,10 @@ export function renderReport(report) {
   } else {
     lines.push('Result: no regression against the baseline.');
   }
+  if (report.tools.some((tool) => tool.unclassified.length > 0)) {
+    lines.push('Corpus reclassification was not checked on every scored case. This report says nothing about whether '
+      + 'the corpus moved under the cases listed as not checked, and those cases are scored on the baseline\'s classification.');
+  }
   lines.push('');
   return lines.join('\n');
 }
@@ -233,20 +304,34 @@ export function reportFromSnapshots(baseline, candidate, { tools = null, cognium
   const toolReports = ids.map((id) => {
     assert.ok(baseline.tools[id], `baseline has no ${id}`);
     const baseRows = baseline.tools[id].cases;
-    const candRows = cogniumExport && id === 'cognium'
+    // A scored tool with no cases prints 0/0 on every line and "no regression", and exits 0.
+    // That is the vacuous pass this scorer refuses of everyone else, so refuse it here too:
+    // an empty case list means a truncated or mis-pathed baseline, never a clean run.
+    assert.ok(baseRows.length > 0, `${id} has no cases in the baseline: a scored tool with an empty case list cannot be scored`);
+    const scoredByExport = Boolean(cogniumExport) && id === 'cognium';
+    const candRows = scoredByExport
       ? rowsFromCogniumExport(cogniumExport, baseRows)
       : candidate.tools[id].cases;
     const diff = diffTool(baseRows, candRows);
     const classified = classifyTool(diff);
+    const exportIds = scoredByExport ? new Set(cogniumExport.cases.map((row) => row.id)) : null;
     return {
       id,
       label: baseline.tools[id].label,
       baseline: diff.baseline,
       candidate: laneMetrics(candRows),
       ...classified,
-      reclassified: cogniumExport && id === 'cognium'
-        ? reclassifiedCases(cogniumExport, baseRows)
-        : [],
+      reclassified: scoredByExport ? reclassifiedCases(cogniumExport, baseRows) : [],
+      // How many baseline cases this run produced a row for, and how many of those carried
+      // no classification of their own. A snapshot candidate is refused outright when its
+      // corpus revision differs, so nothing is ever unchecked on that path.
+      scored_cases: scoredByExport
+        ? baseRows.filter((row) => exportIds.has(row.id)).length
+        : baseRows.length,
+      unclassified: scoredByExport ? unclassifiedCases(cogniumExport, baseRows) : [],
+      candidate_only: scoredByExport
+        ? candidateOnlyCases(baseRows, cogniumExport.cases)
+        : candidateOnlyCases(baseRows, candRows),
       standing: standingMisses(candRows),
     };
   });
@@ -262,13 +347,16 @@ function main() {
     console.error('usage: node gaps.mjs <baseline comparison.json> [<candidate comparison.json>] [--cognium-export <export.json>] [--tools a,b] [--md report.md] [--json report.json]');
     process.exit(2);
   }
-  const baseline = JSON.parse(fs.readFileSync(path.resolve(files[0]), 'utf8'));
   const exportPath = option('cognium-export');
-  const candidate = exportPath ? null : JSON.parse(fs.readFileSync(path.resolve(files[1]), 'utf8'));
+  // Checked before any file is read. `files[1]` used to be dereferenced first, so a missing
+  // candidate threw ERR_INVALID_ARG_TYPE and exited 1 — the code CI reads as "the run
+  // regressed" — and the message below could never be printed.
   if (!exportPath && !files[1]) {
     console.error('a candidate comparison.json or --cognium-export is required');
     process.exit(2);
   }
+  const baseline = JSON.parse(fs.readFileSync(path.resolve(files[0]), 'utf8'));
+  const candidate = exportPath ? null : JSON.parse(fs.readFileSync(path.resolve(files[1]), 'utf8'));
   const report = reportFromSnapshots(baseline, candidate, {
     tools: option('tools') ? option('tools').split(',') : null,
     cogniumExport: exportPath ? JSON.parse(fs.readFileSync(path.resolve(exportPath), 'utf8')) : null,
