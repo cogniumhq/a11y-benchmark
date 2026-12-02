@@ -194,7 +194,8 @@ popover.addEventListener('keydown', function (event) {
     brokenNote: 'Incoming messages append to a div with no live region, so a screen-reader '
       + 'user never learns a reply arrived.',
     broken: `<div id="log1"><p>Agent: How can I help?</p></div>
-<label for="m1">Message</label><input id="m1"><button type="button">Send</button>`,
+<label for="m1">Message</label><input id="m1"><button type="button">Send</button>
+<script>var reply=document.createElement('p');reply.textContent='Agent: A reply arrived.';document.getElementById('log1').appendChild(reply);</script>`,
     correctNote: 'role=log with polite announcement, and each message names its sender.',
     correct: `<div id="log2" role="log" aria-live="polite" aria-label="Conversation">
 <p><strong>Agent:</strong> How can I help?</p></div>

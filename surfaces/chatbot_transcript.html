@@ -15,6 +15,6 @@
 </head>
 <body><main><h1>chatbot_transcript — broken</h1>
 <p>A conversational interface where replies append silently, the quick-reply chips are divs, and there is no written record to scroll back through — so anything missed is simply gone. Voice-only interfaces fail people who cannot speak, so a text route is not an optional extra.</p><hr><div id="c1"><p>Bot: Where are you flying from?</p></div>
-<div><div class="btn" onclick="void 0">London</div><div class="btn" onclick="void 0">Manchester</div></div>
+<div><div class="btn" onclick="var p=document.createElement('p');p.textContent='Bot: Flights from London.';document.getElementById('c1').appendChild(p)">London</div><div class="btn" onclick="var p=document.createElement('p');p.textContent='Bot: Flights from Manchester.';document.getElementById('c1').appendChild(p)">Manchester</div></div>
 <p>Say your answer or tap a chip.</p>
 </main><p><a href="../index.html">Back to the index</a></p></body></html>
