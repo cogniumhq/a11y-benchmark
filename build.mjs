@@ -409,6 +409,21 @@ ${Array.from({ length: 12 }, (_, i) => `<p><button${i === 11 ? ' class="focus-ta
     body: `<p style="color:#333;background:#fff">Choose a departure time to continue.</p>`,
   },
   {
+    dir: 'static', file: 'brand_wordmark_image_of_text.html', expect: 'flag',
+    sc: ['1.4.9'], manual: [],
+    title: 'Brand wordmark rendered as an image',
+    note: '1.4.9. The ferry operator wordmark is a rasterized image of text; the same styling could be presented as HTML text. A logotype exception applies at 1.4.5 but not at 1.4.9, so this fails the no-exception criterion. Aligns with WCAG 2.2 SC 1.4.9 (Images of Text (No Exception)) and W3C ACT rule 0va7u6 (HTML images contain no text). Expected instances: 1.',
+    body: `<p><img src="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22260%22%20height%3D%2240%22%3E%3Crect%20width%3D%22260%22%20height%3D%2240%22%20fill%3D%22%230b2c4f%22%2F%3E%3Ctext%20x%3D%22130%22%20y%3D%2227%22%20text-anchor%3D%22middle%22%20font-family%3D%22system-ui%2Csans-serif%22%20font-size%3D%2220%22%20font-weight%3D%22700%22%20letter-spacing%3D%222%22%20fill%3D%22%23ffffff%22%3EHARBORLIGHT%20FERRIES%3C%2Ftext%3E%3C%2Fsvg%3E" width="260" height="40" alt="Harborlight Ferries"> operator wordmark. Timetables and fares follow below.</p>
+<p><a href="./safe_brand_wordmark_text.html">The correct version</a></p>`,
+  },
+  {
+    dir: 'static', file: 'safe_brand_wordmark_text.html', expect: 'clean',
+    sc: ['1.4.9'], manual: [],
+    title: 'Brand wordmark as styled text',
+    note: 'Negative control for brand_wordmark_image_of_text.html. The same wordmark is real text with CSS instead of an image.',
+    body: `<p aria-label="Harborlight Ferries operator wordmark"><span style="display:inline-block;background:#0b2c4f;color:#fff;font-weight:700;letter-spacing:2px;padding:0.35rem 0.9rem;font-size:1.25rem">HARBORLIGHT FERRIES</span> operator wordmark. Timetables and fares follow below.</p>`,
+  },
+  {
     dir: 'static', file: 'input_purpose_missing.html', expect: 'flag',
     sc: ['1.3.5'], manual: [],
     title: 'Common input purpose not identified',

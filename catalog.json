@@ -1,7 +1,7 @@
 {
   "description": "Ground truth for the a11y-benchmark fixture corpus. Each case names the WCAG success criteria a correct scanner should report (min_criteria) or, for a negative control, the criteria it must NOT report (expected-clean). Browser reference facts live in check/reference.json, never here.",
   "version": 1,
-  "generated": "2026-11-27",
+  "generated": "2026-12-03",
   "scoring": {
     "recall": "sum(criteria reported on tp cases) / sum(min_criteria) across mode=tp",
     "fp_rate": "a finding for a criterion listed in must_not_report on a mode=safe case is a false positive; other criteria require their own ground truth",
@@ -13,9 +13,9 @@
     }
   },
   "counts": {
-    "total": 169,
-    "tp": 74,
-    "safe": 95
+    "total": 171,
+    "tp": 75,
+    "safe": 96
   },
   "cases": [
     {
@@ -478,6 +478,28 @@
       ],
       "derived_from_manual_rows": [],
       "notes": "Negative control for text_low_contrast.html. Instruction text uses a contrast ratio above 4.5:1."
+    },
+    {
+      "id": "static-brand_wordmark_image_of_text",
+      "mode": "tp",
+      "path": "static/brand_wordmark_image_of_text.html",
+      "min_criteria": {
+        "1.4.9": 1
+      },
+      "must_not_report": [],
+      "derived_from_manual_rows": [],
+      "notes": "1.4.9. The ferry operator wordmark is a rasterized image of text; the same styling could be presented as HTML text. A logotype exception applies at 1.4.5 but not at 1.4.9, so this fails the no-exception criterion. Aligns with WCAG 2.2 SC 1.4.9 (Images of Text (No Exception)) and W3C ACT rule 0va7u6 (HTML images contain no text). Expected instances: 1."
+    },
+    {
+      "id": "static-safe_brand_wordmark_text",
+      "mode": "safe",
+      "path": "static/safe_brand_wordmark_text.html",
+      "min_criteria": {},
+      "must_not_report": [
+        "1.4.9"
+      ],
+      "derived_from_manual_rows": [],
+      "notes": "Negative control for brand_wordmark_image_of_text.html. The same wordmark is real text with CSS instead of an image."
     },
     {
       "id": "static-input_purpose_missing",
