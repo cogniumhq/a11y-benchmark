@@ -1,7 +1,7 @@
 {
   "description": "One journey across many UI states. Holding the journey constant makes any difference attributable to the state. Includes states a crawler cannot reach by following links — timed-out, permission-denied, offline.",
   "journey": "form-lifecycle",
-  "generated": "2026-11-27",
+  "generated": "2026-12-02",
   "counts": {
     "states": 10,
     "cases": 20
@@ -158,8 +158,11 @@
       "ui_state": "corrected",
       "method": [
         "runtime-dom",
-        "ax-tree"
+        "ax-tree",
+        "interaction",
+        "state-exploration"
       ],
+      "state_dependency": "script",
       "input_at": [
         "keyboard",
         "sr-nvda",
@@ -306,8 +309,11 @@
       "ui_state": "offline",
       "method": [
         "runtime-dom",
-        "ax-tree"
+        "ax-tree",
+        "interaction",
+        "state-exploration"
       ],
+      "state_dependency": "script",
       "input_at": [
         "keyboard",
         "sr-nvda",

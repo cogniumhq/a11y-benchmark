@@ -9,7 +9,9 @@ import {
   DEPENDENCY_REASONS,
   claimsInteraction,
   detectedReasons,
+  mutatesDom,
   validateClaim,
+  validateRuntimeDom,
 } from '../state-dependency.mjs';
 
 const ROOT = path.resolve(fileURLToPath(new URL('..', import.meta.url)));
@@ -92,6 +94,20 @@ test('the interaction claim shrank to what the corpus can justify', () => {
   assert.ok(claiming < cases.length / 2, 'interaction is no longer the default for most of the corpus');
 });
 
+test('a 4.1.3 failure that declares runtime-dom must write a status', () => {
+  // The converse of the interaction check. A page that never assigns
+  // textContent, innerHTML, insertAdjacent, appendChild, createElement, or
+  // the same kind of write is scored as a miss against a defect that is not
+  // there. Static pages, passing controls and multi-page walks are not that
+  // error: runtime-dom there means the DOM was read, not that a script ran.
+  const unjustified = [];
+  for (const row of cases) {
+    const verdict = validateRuntimeDom(row, html(row));
+    if (!verdict.ok) unjustified.push(`${row.id}: ${verdict.problem}`);
+  }
+  assert.deepEqual(unjustified, []);
+});
+
 test('dropping interaction never left a case with an empty method list', () => {
   // The `catalog` family predates method tagging and carries no `method` field
   // at all, which is a separate gap. The invariant here is narrower: a case
@@ -150,4 +166,46 @@ test('an unknown reason is rejected', () => {
   const verdict = validateClaim(fixture({ method: ['interaction'], state_dependency: 'vibes' }), '<p>x</p>');
   assert.equal(verdict.ok, false);
   assert.match(verdict.problem, /unknown state_dependency/);
+});
+
+const statusFail = (overrides = {}) => fixture({
+  id: 'status-new',
+  method: ['runtime-dom'],
+  expected_outcome: 'fail',
+  min_criteria: { '4.1.3': 1 },
+  ...overrides,
+});
+
+test('a runtime-dom status failure with no DOM write is rejected', () => {
+  const verdict = validateRuntimeDom(statusFail(), '<p>The page describes a status it never writes.</p>');
+  assert.equal(verdict.ok, false);
+  assert.match(verdict.problem, /no DOM-mutating call/);
+});
+
+test('a DOM write the checker understands satisfies a runtime-dom status failure', () => {
+  for (const html of [
+    "<script>document.getElementById('s').textContent='Saved.'</script>",
+    "<script>document.getElementById('s').innerHTML='Saved.'</script>",
+    "<button onclick=\"document.getElementById('s').insertAdjacentHTML('beforeend','<p>Saved.</p>')\">Save</button>",
+    "<script>document.getElementById('s').appendChild(document.createElement('p'))</script>",
+    "<script>list.insertBefore(node, list.firstChild)</script>",
+  ]) {
+    assert.equal(mutatesDom(html), true, html);
+    assert.equal(validateRuntimeDom(statusFail(), html).ok, true, html);
+  }
+});
+
+test('playing audio or a no-op handler is not a DOM write', () => {
+  assert.equal(mutatesDom('<button onclick="new Audio(\'beep.mp3\').play()">Start</button>'), false);
+  assert.equal(mutatesDom('<div onclick="void 0">London</div>'), false);
+});
+
+test('a static page that does not fail 4.1.3 may declare runtime-dom', () => {
+  const html = '<p>static</p>';
+  assert.equal(validateRuntimeDom(fixture({ expected_outcome: 'pass', min_criteria: {} }), html).ok, true);
+  assert.equal(validateRuntimeDom(fixture({
+    expected_outcome: 'fail',
+    min_criteria: { '1.4.3': 1 },
+  }), html).ok, true);
+  assert.equal(validateRuntimeDom(statusFail({ scope: 'multi-page', steps: ['a.html'] }), html).ok, true);
 });

@@ -1,6 +1,6 @@
 {
   "description": "Media and captions. Includes cases whose honest automated outcome is cannot-tell rather than pass or fail — presence of a caption track is not conformance.",
-  "generated": "2026-11-05",
+  "generated": "2026-12-02",
   "counts": {
     "pairs": 8,
     "cases": 16,
@@ -269,7 +269,7 @@
       "must_not_report": [],
       "expected_outcome": "fail",
       "confidence": "definite",
-      "notes": "A session warning signalled by a beep and nothing else. Unavailable when audio cannot be perceived, with sound muted, or in a noisy room — the same defect blocks both audio-alternative and environmental-resilience needs."
+      "notes": "A session warning signalled by a beep, with the warning text written into the page and no live region. Unavailable when audio cannot be perceived, with sound muted, or in a noisy room — the same defect blocks both audio-alternative and environmental-resilience needs."
     },
     {
       "id": "media-safe_alert_by_sound_only",

@@ -2,7 +2,7 @@
   "$schema": "./schemas/state-drivers.schema.json",
   "format": "cognium-a11y-state-drivers",
   "format_version": "1.0.0",
-  "generated": "2026-11-27",
+  "generated": "2026-12-02",
   "policy": {
     "scope": "Every case declaring a non-default ui_state or an interaction / state-exploration method answers here. A case in the default state with no interaction method needs no declaration, and its absence is not a gap.",
     "evidence": "An `interaction` driver carries a post-condition that is false before its steps run and true after. A runner reports state_reached from that observable rather than assuming, so \"state never reached\" and \"state reached, defect missed\" stay distinct.",
@@ -573,6 +573,13 @@
       }
     },
     {
+      "case_id": "scenario-live_chat",
+      "path": "scenarios/live_chat.html",
+      "declared_state": "default",
+      "reached": "at-load",
+      "reason": "The page binds nothing to an event: its script runs once at load and cannot move it to another state. It renders exactly the state it declares, and an engine that loaded it saw that state."
+    },
+    {
       "case_id": "scenario-meaningful_sequence",
       "path": "scenarios/meaningful_sequence.html",
       "declared_state": "default",
@@ -845,7 +852,7 @@
       "path": "ui-states/corrected.html",
       "declared_state": "corrected",
       "reached": "at-load",
-      "reason": "The page contains no script, so it renders exactly one state: the one it declares. There is nothing to drive, and an engine that loaded it saw the state the case is about."
+      "reason": "The page binds nothing to an event: its script runs once at load and cannot move it to another state. It renders exactly the state it declares, and an engine that loaded it saw that state."
     },
     {
       "case_id": "state-empty",
@@ -880,7 +887,7 @@
       "path": "ui-states/offline.html",
       "declared_state": "offline",
       "reached": "at-load",
-      "reason": "The page contains no script, so it renders exactly one state: the one it declares. There is nothing to drive, and an engine that loaded it saw the state the case is about."
+      "reason": "The page binds nothing to an event: its script runs once at load and cannot move it to another state. It renders exactly the state it declares, and an engine that loaded it saw that state."
     },
     {
       "case_id": "state-permission-denied",

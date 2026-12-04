@@ -144,10 +144,12 @@ const CASES = [
   {
     id: 'alert_by_sound_only',
     sc: ['1.1.1', '4.1.3'], outcome: 'fail', confidence: 'definite',
-    brokenNote: 'A session warning signalled by a beep and nothing else. Unavailable when audio '
-      + 'cannot be perceived, with sound muted, or in a noisy room — the same defect '
-      + 'blocks both audio-alternative and environmental-resilience needs.',
-    broken: `<button type="button" onclick="new Audio('beep.mp3').play()">Start checkout timer</button>
+    brokenNote: 'A session warning signalled by a beep, with the warning text written into the page '
+      + 'and no live region. Unavailable when audio cannot be perceived, with sound muted, '
+      + 'or in a noisy room — the same defect blocks both audio-alternative and '
+      + 'environmental-resilience needs.',
+    broken: `<button type="button" onclick="new Audio('beep.mp3').play();document.getElementById('w').textContent='Your reservation expires in 2 minutes.'">Start checkout timer</button>
+<div id="w"></div>
 <p>You will hear a tone when your reservation is about to expire.</p>`,
     correctNote: 'The same warning as visible text in a live region, with the sound optional.',
     correct: `<button type="button"

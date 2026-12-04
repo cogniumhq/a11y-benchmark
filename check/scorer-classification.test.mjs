@@ -19,9 +19,13 @@
 //      stale pin survives in the first place;
 //   3. what the scorer does with the inputs that are not a clean run at all — a missing
 //      row, an unknown row, a pre-#99 export, an empty case list, an unreadable file.
-//      Four of those read as "all clear" today; each is pinned as today's behaviour and
-//      cites cogniumhq/a11y-benchmark#111. Changing any of them here would move a
-//      published number, so none is changed here.
+//      Four of those read as "all clear" and were pinned here as today's behaviour under
+//      cogniumhq/a11y-benchmark#111. They are now fixed and these tests assert the fix.
+//      None of the four moves a published figure: the metrics and the exit codes are
+//      unchanged on every input that scores today, and what changed is what the report
+//      CLAIMS about the cases it did not check, plus two refusals on inputs that cannot
+//      be scored at all. The hard refusal on a corpus-revision mismatch — #111's other
+//      half, which would change which archived exports are scoreable — is NOT here.
 
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -278,9 +282,9 @@ test('a regression and a reclassification together read as a regression', () => 
 
 // ------------------------------------------------------------------ 3. what is not a clean run
 //
-// Today's behaviour, pinned. Four of these are indistinguishable from "all clear" and are
-// filed as cogniumhq/a11y-benchmark#111; this file does not change any of them, because
-// every one of them moves a published number.
+// Four of these used to be indistinguishable from "all clear" (cogniumhq/a11y-benchmark#111).
+// Each is asserted below as it now behaves, and each is paired with the agreement case above:
+// an input that reads as checked-and-clean must still read as checked-and-clean.
 
 test('a baseline case with no row in the export errors and fails the run', () => {
   const exported = { cases: agreeing().cases.filter((row) => row.id !== 'journey-booking-broken') };
@@ -300,10 +304,11 @@ test('an export with no cases at all errors every case and fails the run', () =>
   assert.equal(report.fail, true);
 });
 
-test('FAIL-OPEN (#111): a pre-#99 export carries no classification and the report claims agreement', () => {
+test('#111: a pre-#99 export is reported as not checked, never as agreement', () => {
   // The fallback to the baseline is deliberate and documented: an older export must score
-  // as it always did. What is not deliberate is the report then PRINTING that the two
-  // corpora agree. Nothing checked. This reads exactly like the agreement case above.
+  // as it always did, and it still does. What was not deliberate is the report then
+  // PRINTING that the two corpora agree, on no evidence, in the same bytes the agreement
+  // case above produces.
   const exported = {
     cases: baselineCases.map((base) => {
       const row = exportRow(base);
@@ -313,16 +318,26 @@ test('FAIL-OPEN (#111): a pre-#99 export carries no classification and the repor
     }),
   };
   const report = reportFromSnapshots(BASELINE, null, { cogniumExport: exported });
+  // unchanged: nothing checked, nothing bucketed, nothing failed
   assert.deepEqual(report.tools[0].reclassified, []);
   assert.equal(report.fail, false);
-  assert.match(renderReport(report), /None\. The baseline and this run classify every scored case the same way\./);
-  assert.equal(resultLine(report), 'Result: no regression against the baseline.');
-  // and it falls back to the baseline's classification, which is the documented half
+  // changed: the claim
+  assert.deepEqual(report.tools[0].unclassified, baselineCases.map((base) => base.id));
+  assert.equal(report.tools[0].scored_cases, baselineCases.length);
+  const text = renderReport(report);
+  assert.match(text, /### Reclassified by the corpus since the baseline \(not checked\)/);
+  assert.match(text, /scored cases carry no classification in this export/);
+  assert.doesNotMatch(text, /classify every scored case the same way/);
+  assert.match(text, /^Result: no regression against the baseline\.$/m);
+  assert.match(resultLine(report), /^Corpus reclassification was not checked on every scored case\./);
+  // and the checked-and-clean report is not these bytes
+  assert.notEqual(text, renderReport(reportFromSnapshots(BASELINE, null, { cogniumExport: agreeing() })));
+  // and it still falls back to the baseline's classification, which is the documented half
   assert.deepEqual(rowsFromCogniumExport(exported, baselineCases).map((row) => row.mode),
     baselineCases.map((base) => base.mode));
 });
 
-test('FAIL-OPEN (#111): one row with a classification and the rest without reports only that row', () => {
+test('#111: a partial export names the cases it could not check', () => {
   const exported = {
     cases: baselineCases.map((base) => {
       const row = exportRow(base, base.id === 'keyboard-div_button' ? { mode: 'safe' } : {});
@@ -333,14 +348,22 @@ test('FAIL-OPEN (#111): one row with a classification and the rest without repor
       return row;
     }),
   };
-  // A half-classified export is scored half on the run and half on the baseline, and the
-  // report says nothing about the half it could not check.
+  // A half-classified export is still scored half on the run and half on the baseline —
+  // that is unchanged — but the half it could not check is no longer silent. The partial
+  // case is the worse one: the classification on most rows is what a reader takes as
+  // evidence that the check ran.
   assert.deepEqual(reclassifiedCases(exported, baselineCases).map((change) => change.id), ['keyboard-div_button']);
-  assert.match(renderReport(reportFromSnapshots(BASELINE, null, { cogniumExport: exported })),
-    /### Reclassified by the corpus since the baseline \(1\)/);
+  const report = reportFromSnapshots(BASELINE, null, { cogniumExport: exported });
+  const unchecked = baselineCases.filter((base) => base.id !== 'keyboard-div_button').length;
+  assert.deepEqual(report.tools[0].unclassified,
+    baselineCases.filter((base) => base.id !== 'keyboard-div_button').map((base) => base.id));
+  const text = renderReport(report);
+  assert.match(text, new RegExp(`not checked on ${unchecked} of ${baselineCases.length} scored cases`));
+  assert.match(text, /keyboard-div_button \[\*\*tp -> safe\*\*\]/);
+  assert.equal(report.fail, true);
 });
 
-test('FAIL-OPEN (#111): a row the export has and the baseline does not is dropped in silence', () => {
+test('#111: a row the export has and the baseline does not is named, scored as nothing, and fails nothing', () => {
   const exported = {
     cases: [...agreeing().cases, {
       id: 'keyboard-not_in_the_baseline',
@@ -355,26 +378,31 @@ test('FAIL-OPEN (#111): a row the export has and the baseline does not is droppe
   assert.equal(rows.length, baselineCases.length, 'the case list is the baseline\'s, by design');
   assert.equal(rows.some((row) => row.id === 'keyboard-not_in_the_baseline'), false);
   const report = reportFromSnapshots(BASELINE, null, { cogniumExport: exported });
-  // nothing counts it, nothing names it, nothing fails
+  // unchanged: it is scored as nothing, the denominator does not move, and it fails nothing
   assert.deepEqual(report.tools[0].reclassified, []);
   assert.equal(report.fail, false);
-  assert.doesNotMatch(renderReport(report), /keyboard-not_in_the_baseline/);
+  assert.equal(report.tools[0].candidate.defect_cases,
+    baselineCases.filter((base) => base.mode === 'tp').length);
+  // changed: it is listed, so a rename is not half a story
+  assert.deepEqual(report.tools[0].candidate_only, ['keyboard-not_in_the_baseline']);
+  const text = renderReport(report);
+  assert.match(text, /### In this run but not in the baseline \(1\)/);
+  assert.match(text, /- keyboard-not_in_the_baseline/);
 });
 
-test('FAIL-OPEN (#111): a baseline with no cases scores clean on every metric', () => {
+test('#111: a scored tool with no cases is refused, not certified 0/0 clean', () => {
   const empty = { ...BASELINE, tools: { cognium: { label: 'Cognium Conformis', cases: [] } } };
-  const report = reportFromSnapshots(empty, null, { cogniumExport: { cases: [] } });
-  assert.equal(report.fail, false);
-  assert.deepEqual(report.tools[0].candidate, {
-    defect_cases: 0,
-    defect_cases_target_detected: 0,
-    expected_criteria: 0,
-    expected_criteria_matched: 0,
-    control_cases: 0,
-    controls_target_clean: 0,
-    errors: 0,
-  });
-  assert.equal(resultLine(report), 'Result: no regression against the baseline.');
+  // 0/0 on every line plus "no regression" and exit 0 is the vacuous pass this scorer
+  // refuses of every tool it scores. It refused it of everyone but itself.
+  assert.throws(() => reportFromSnapshots(empty, null, { cogniumExport: { cases: [] } }),
+    /cognium has no cases in the baseline/);
+  // the sharper input: an empty baseline against a real export that fails against the real
+  // baseline. The whole run used to vanish and be certified.
+  assert.throws(() => reportFromSnapshots(empty, null, { cogniumExport: withRow('keyboard-div_button', { mode: 'safe' }) }),
+    /cognium has no cases in the baseline/);
+  assert.equal(reportFromSnapshots(BASELINE, null, { cogniumExport: withRow('keyboard-div_button', { mode: 'safe' }) }).fail, true);
+  // no real baseline is affected: the one in this suite still scores
+  assert.equal(reportFromSnapshots(BASELINE, null, { cogniumExport: agreeing() }).fail, false);
 });
 
 // ------------------------------------------------------------------ the CLI's own failure modes
@@ -419,16 +447,19 @@ test('an unreadable or unparseable export exits non-zero and writes no report', 
   }
 });
 
-test('FAIL-OPEN (#111): no candidate and no --cognium-export crashes instead of printing the usage it has', () => {
-  // gaps.mjs:268 has a usage message for exactly this, and it is unreachable: the candidate
-  // is read on the line above it. The crash exits 1 — the regression code — rather than the
-  // 2 the usage path would have used. Pinned as today's behaviour, not endorsed.
+test('#111: no candidate and no --cognium-export prints the usage it has and exits 2', () => {
+  // The usage message used to be unreachable, because the candidate was read on the line
+  // above it: an operator typo threw ERR_INVALID_ARG_TYPE and exited 1, which is the code
+  // CI reads as "the run regressed". Exit 1 means a regression and nothing else.
   const dir = cliDir();
   const run = gaps(['baseline.json'], dir);
-  assert.equal(run.status, 1);
-  assert.match(run.stderr, /ERR_INVALID_ARG_TYPE/);
-  assert.doesNotMatch(run.stderr, /a candidate comparison\.json or --cognium-export is required/);
-  // the argument-count usage path, which is reachable, does exit 2
+  assert.equal(run.status, 2);
+  assert.match(run.stderr, /a candidate comparison\.json or --cognium-export is required/);
+  assert.doesNotMatch(run.stderr, /ERR_INVALID_ARG_TYPE/);
+  // the argument-count usage path, which was always reachable, still exits 2
   assert.equal(gaps([], dir).status, 2);
   assert.match(gaps([], dir).stderr, /^usage: node gaps\.mjs/);
+  // and a real regression still exits 1
+  fs.writeFileSync(path.join(dir, 'moved.json'), JSON.stringify(withRow('keyboard-div_button', { mode: 'safe' })));
+  assert.equal(gaps(['baseline.json', '--cognium-export', 'moved.json'], dir).status, 1);
 });

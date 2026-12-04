@@ -81,7 +81,8 @@ and a letter from A to F.</p>
       + 'message is still associated with the field — so the field keeps announcing itself as '
       + 'invalid after it is valid.',
     broken: `<form>${FIELD('value="14A" aria-invalid="true" aria-describedby="err2"')}
-<p id="err2">Seat 14Q does not exist on this aircraft.</p></form>`,
+<p id="err2"></p>
+<script>document.getElementById('err2').textContent='Seat 14Q does not exist on this aircraft.';</script></form>`,
     correctNote: 'Invalid state cleared, stale message removed, and the correction confirmed.',
     correct: `<form>${FIELD('value="14A" aria-invalid="false"')}
 <p role="status" aria-live="polite">Seat 14A is available.</p></form>`,
@@ -117,7 +118,9 @@ and a letter from A to F.</p>
     id: 'offline', sc: ['4.1.3', '3.3.1'],
     brokenNote: 'Connectivity dropped and the UI greyed itself out. The disabled appearance is '
       + 'purely visual — the controls are not actually disabled and nothing was announced.',
-    broken: `<form style="opacity:.4">${FIELD()}<button type="button">Continue</button></form>`,
+    broken: `<form style="opacity:.4">${FIELD()}<button type="button">Continue</button></form>
+<p id="offline-status"></p>
+<script>document.getElementById('offline-status').textContent='You are offline. Seat changes will be saved when the connection returns.';</script>`,
     correctNote: 'Status announced, controls genuinely disabled, and the reason given in text.',
     correct: `<p role="status" aria-live="polite">You are offline. Seat changes will be saved when
 the connection returns.</p>
