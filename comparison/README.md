@@ -86,6 +86,20 @@ one, or when a case errors. Declared criteria the baseline already missed are
 listed as standing misses and do not fail the run. `--cognium-export` scores a
 sanitized Conformis export against the baseline case list.
 
+Exit 1 means a regression and nothing else. A usage error — no candidate and no
+`--cognium-export` — exits 2 with a message, and a scored tool whose baseline
+has no cases is refused outright rather than reported as 0/0 clean.
+
+The report never claims a corpus check it did not perform. An export whose rows
+carry no `mode` cannot be compared against the baseline's classification, so
+those cases are listed under **Reclassified by the corpus since the baseline
+(not checked)** and named, instead of counting towards an empty disagreement
+list. Metrics and exit codes are unchanged on that path: the fallback to the
+baseline's classification still scores exactly as it always did. Rows the run
+reports that the baseline has no case for are listed under **In this run but
+not in the baseline**; they are scored as nothing, because the baseline supplies
+the case list and the denominator, and they fail nothing.
+
 When `gaps.mjs` fails the weekly job, `file-issue.mjs` opens an issue with
 `GAPS.md`, or comments on the open one with the same title. It needs only Node
 and the job's `GITHUB_TOKEN`, because the self-hosted runner has no `gh`.
