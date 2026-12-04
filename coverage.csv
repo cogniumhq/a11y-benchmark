@@ -23,7 +23,7 @@ sc,name,level,since,principle,guideline,act_rules,act_failed,act_passed,act_inap
 1.4.6,Contrast (Enhanced),AAA,2.0,Perceivable,1.4 Distinguishable,2,24,23,22,,,,ACT
 1.4.7,Low or No Background Audio,AAA,2.0,Perceivable,1.4 Distinguishable,0,0,0,0,,,guided/background_audio_level.html,manual only
 1.4.8,Visual Presentation,AAA,2.0,Perceivable,1.4 Distinguishable,0,0,0,0,aaa/visual_presentation.html,aaa/safe_visual_presentation.html,,local only
-1.4.9,Images of Text (No Exception),AAA,2.0,Perceivable,1.4 Distinguishable,1,5,8,2,,,,ACT
+1.4.9,Images of Text (No Exception),AAA,2.0,Perceivable,1.4 Distinguishable,1,5,8,2,static/brand_wordmark_image_of_text.html,static/safe_brand_wordmark_text.html,,ACT + local
 1.4.10,Reflow,AA,2.1,Perceivable,1.4 Distinguishable,1,3,2,0,static/reflow_320.html static/reflow_label_clipped_fixed_width.html scenarios/orientation_lock.html,static/safe_reflow_320.html static/safe_reflow_label_wraps.html static/safe_reflow_data_table_scrolls_in_container.html scenarios/safe_orientation_lock.html,,ACT + local
 1.4.11,Non-text Contrast,AA,2.1,Perceivable,1.4 Distinguishable,0,0,0,0,static/control_border_contrast_just_below.html scenarios/icon_button_contrast.html,static/safe_control_border_contrast_at_threshold.html scenarios/forced_colors.html scenarios/safe_forced_colors.html scenarios/safe_icon_button_contrast.html,,local only
 1.4.12,Text Spacing,AA,2.1,Perceivable,1.4 Distinguishable,3,14,20,28,static/reflow_320.html scenarios/text_spacing.html,static/safe_reflow_320.html scenarios/safe_text_spacing.html,,ACT + local

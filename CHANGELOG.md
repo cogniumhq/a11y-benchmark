@@ -7,6 +7,16 @@ machine-readable manifest and schema versions are recorded with every release.
 
 ### Added
 
+- A **static** pair for WCAG **1.4.9** (Images of Text (No Exception)):
+  `static/brand_wordmark_image_of_text.html` presents the fictional Harborlight
+  Ferries operator wordmark as an image containing text;
+  `static/safe_brand_wordmark_text.html` presents the same wordmark as styled
+  HTML text. A logotype exception applies at 1.4.5 but not at 1.4.9, so the
+  image-of-text logotype fails the no-exception criterion. Ground truth follows
+  [WCAG 2.2 Understanding images of text (no exception)](https://www.w3.org/WAI/WCAG22/Understanding/images-of-text-no-exception.html)
+  and W3C ACT rule `0va7u6` (HTML images contain no text); `coverage.csv` had
+  ACT failures and no local pair.
+
 - A **static** pair for WCAG **3.2.5** (Change on Request):
   `static/timed_module_redirect.html` sends readers to the next training module
   through a twelve-second meta refresh; `static/safe_explicit_module_continue.html`
