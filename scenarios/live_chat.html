@@ -16,4 +16,5 @@
 <body><main><h1>live_chat — broken</h1>
 <p>Incoming messages append to a div with no live region, so a screen-reader user never learns a reply arrived.</p><hr><div id="log1"><p>Agent: How can I help?</p></div>
 <label for="m1">Message</label><input id="m1"><button type="button">Send</button>
+<script>var reply=document.createElement('p');reply.textContent='Agent: A reply arrived.';document.getElementById('log1').appendChild(reply);</script>
 </main><p><a href="../index.html">Back to the index</a></p></body></html>

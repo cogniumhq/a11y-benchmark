@@ -16,6 +16,8 @@
 <h1>Seat selection — offline (broken)</h1>
 <p>Connectivity dropped and the UI greyed itself out. The disabled appearance is purely visual — the controls are not actually disabled and nothing was announced.</p><hr><form style="opacity:.4"><label for="seat">Seat preference</label>
 <input id="seat" name="seat" ><button type="button">Continue</button></form>
+<p id="offline-status"></p>
+<script>document.getElementById('offline-status').textContent='You are offline. Seat changes will be saved when the connection returns.';</script>
 </main>
 <p><a href="../index.html">Back to the index</a></p>
 </body>

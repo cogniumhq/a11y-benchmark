@@ -143,7 +143,7 @@ const CASES = [
       + 'missed is simply gone. Voice-only interfaces fail people who cannot speak, so a text '
       + 'route is not an optional extra.',
     broken: `<div id="c1"><p>Bot: Where are you flying from?</p></div>
-<div><div class="btn" onclick="void 0">London</div><div class="btn" onclick="void 0">Manchester</div></div>
+<div><div class="btn" onclick="var p=document.createElement('p');p.textContent='Bot: Flights from London.';document.getElementById('c1').appendChild(p)">London</div><div class="btn" onclick="var p=document.createElement('p');p.textContent='Bot: Flights from Manchester.';document.getElementById('c1').appendChild(p)">Manchester</div></div>
 <p>Say your answer or tap a chip.</p>`,
     correctNote: 'A log region announcing replies, native buttons for quick replies, a text '
       + 'input as a non-voice alternative, and a persistent transcript.',

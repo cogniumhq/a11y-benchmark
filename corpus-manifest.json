@@ -6,7 +6,7 @@
     "id": "cogniumhq/a11y-benchmark",
     "default_branch": "master"
   },
-  "generated": "2026-11-27",
+  "generated": "2026-12-02",
   "counts": {
     "families": 16,
     "cases": 427
@@ -47,13 +47,13 @@
       "id": "scenarios",
       "file": "scenarios.json",
       "case_count": 44,
-      "content_sha256": "sha256:a53969b3689756ef77eb2b473be2b6fceb8cb872c9941288d0618478047939ee"
+      "content_sha256": "sha256:806717cd5b067864ab7447e257024ec55fe3e73d5222d0abb076b6fd6928c20a"
     },
     {
       "id": "media",
       "file": "media.json",
       "case_count": 16,
-      "content_sha256": "sha256:d3ba7ebdb95749648231c95abbe91cce18125071a60a15169d8363ec5e294b33"
+      "content_sha256": "sha256:85247f7b48276d70ba6ae4818086836fe91918dac798cf44a5a0c0d4c53bffbf"
     },
     {
       "id": "flash",
@@ -71,7 +71,7 @@
       "id": "ui-states",
       "file": "ui-states.json",
       "case_count": 20,
-      "content_sha256": "sha256:b44c2f8afa454faefb9cd6a780771e7f4e352085c1001768b015fd429e29d91d"
+      "content_sha256": "sha256:80ce61f0fd4f6ca3f741a41b0beaebf155735ec701731a4a1e8b2af3cad15803"
     },
     {
       "id": "surfaces",
@@ -114,8 +114,8 @@
     {
       "id": "state-drivers",
       "file": "state-drivers.json",
-      "entry_count": 96,
-      "content_sha256": "sha256:39c84a0f10d07af755ee83b34e289eb14901323d350269280128ee281c48b038"
+      "entry_count": 97,
+      "content_sha256": "sha256:2b17d74fe254f8b2fb8769e931cb6043b47213343b73d67d42e53dc306adfd7f"
     }
   ]
 }

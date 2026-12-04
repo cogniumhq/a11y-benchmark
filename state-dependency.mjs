@@ -112,3 +112,56 @@ export function stateDependency(html) {
   const reasons = detectedReasons(html);
   return reasons.length > 0 ? { state_dependency: reasons[0] } : {};
 }
+
+// Writes that put a status into the document. A handler that only plays audio,
+// or `onclick="void 0"`, is a signal the interaction check already understands
+// and still never produces a message. `insertBefore` is the same kind of
+// insertion as `appendChild`.
+const DOM_MUTATION = /\b(?:textContent|innerHTML|innerText|outerHTML|insertAdjacent(?:HTML|Text|Element)?|appendChild|createElement|insertBefore|replaceChildren|replaceWith|document\.write)\b/;
+
+/** Does this fixture contain a call that writes into the DOM? */
+export function mutatesDom(html) {
+  return DOM_MUTATION.test(html);
+}
+
+// `runtime-dom` on its own means "read the DOM in a browser". Most fixtures are
+// static markup, and reading that DOM is a real method, so the converse of
+// validateClaim is not "every runtime-dom page must assign textContent".
+//
+// The corpus error is the one #106 measured: a 4.1.3 failure that declares
+// runtime-dom and never writes a status, so every tool is scored for missing a
+// message the page does not produce. A multi-page walk may keep its entry page
+// clean. The ids below already contain the status text the criterion is about
+// (the loading label, the confirmation, "Checking…"), so the defect is in the
+// markup that was delivered and no script is required to put it there.
+const STATUS_ALREADY_IN_MARKUP = new Set([
+  'state-loading',
+  'state-submitted',
+  'state-busy',
+  'state-timed-out',
+  'scenario-async_validation',
+  'scenario-infinite_scroll',
+]);
+
+/**
+ * Converse of {@link validateClaim}.
+ *
+ * A failing 4.1.3 case that declares `runtime-dom` must actually write the
+ * status. Anything else is accepted: a static page read at runtime, a passing
+ * control, a walk whose defect is on a later step.
+ */
+export function validateRuntimeDom(testCase, html) {
+  const declares = (testCase.method ?? []).includes('runtime-dom');
+  const statusFailure = testCase.expected_outcome === 'fail'
+    && Object.hasOwn(testCase.min_criteria ?? {}, '4.1.3');
+  if (!declares || !statusFailure) return { ok: true };
+
+  const walks = testCase.scope === 'multi-page' || (testCase.steps ?? []).length > 0;
+  if (walks || STATUS_ALREADY_IN_MARKUP.has(testCase.id)) return { ok: true };
+
+  if (mutatesDom(html)) return { ok: true };
+  return {
+    ok: false,
+    problem: 'declares runtime-dom but the fixture has no DOM-mutating call',
+  };
+}

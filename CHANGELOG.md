@@ -57,6 +57,14 @@ machine-readable manifest and schema versions are recorded with every release.
 
 ### Fixed
 
+- Five 4.1.3 fixtures declared `runtime-dom` and `expected_outcome: fail` but never
+  wrote a status, so every tool was scored as missing a message the page did not
+  produce. Each broken page now inserts the status its own comment describes,
+  still without a live region: an offline notice, an appended chat reply, a
+  chatbot reply on the quick-reply chips, the stale seat error, and the session
+  warning beside the beep. `state-dependency.mjs` rejects a new 4.1.3 failure
+  that declares `runtime-dom` and never mutates the DOM.
+
 - `comparison/import-cognium.mjs` now reads the AAA candidates a Conformis site
   scan writes to its separate `beyondClaim` block. Before, it read only the A/AA
   `nodes` and `witnesses`, so no AAA finding from the site lane was ever seen
