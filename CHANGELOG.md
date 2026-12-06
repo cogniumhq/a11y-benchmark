@@ -7,6 +7,14 @@ machine-readable manifest and schema versions are recorded with every release.
 
 ### Added
 
+- A **static** pair for WCAG **2.1.3** (Keyboard (No Exception)):
+  `static/scroll_region_no_keyboard_path.html` presents a berth timetable that
+  scrolls inside an overflow region with no keyboard path;
+  `static/safe_scroll_region_keyboard_path.html` presents the same timetable in
+  a labelled region reachable by keyboard. Ground truth follows
+  [WCAG 2.2 Understanding keyboard (no exception)](https://www.w3.org/WAI/WCAG22/Understanding/keyboard-no-exception.html)
+  and W3C ACT rule `0ssw9k`; `coverage.csv` had ACT failures and no local pair.
+
 - A **static** pair for WCAG **1.4.9** (Images of Text (No Exception)):
   `static/brand_wordmark_image_of_text.html` presents the fictional Harborlight
   Ferries operator wordmark as an image containing text;

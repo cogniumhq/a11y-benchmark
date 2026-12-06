@@ -1,0 +1,33 @@
+<!--
+  Timetable rows that scroll with no keyboard path
+  WCAG: 2.1.3
+  Expectation: a control SHOULD report this
+  2.1.3. The berth timetable scrolls inside an overflow region that exposes no keyboard path, so keyboard-only readers cannot reach the off-screen rows. Aligns with W3C ACT rule 0ssw9k (scrollable element is keyboard accessible).
+-->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Timetable rows that scroll with no keyboard path</title>
+<link rel="stylesheet" href="../fixture.css">
+</head>
+<body>
+<main>
+<h1>Timetable rows that scroll with no keyboard path</h1>
+<p>Berth assignments for the fictional Harborlight Ferries evening sailings.</p>
+<div class="timetable-scroll" style="max-height:6rem;overflow-y:scroll;border:1px solid var(--line)">
+<table>
+<caption>Evening berth assignments</caption>
+<tr><th scope="col">Sailing</th><th scope="col">Berth</th></tr>
+<tr><td>Moonrise 18:05</td><td>B1</td></tr>
+<tr><td>Moonrise 19:10</td><td>B2</td></tr>
+<tr><td>Moonrise 20:15</td><td>B3</td></tr>
+<tr><td>Moonrise 21:20</td><td>B4</td></tr>
+<tr><td>Moonrise 22:25</td><td>B5</td></tr>
+</table>
+</div>
+</main>
+<p><a href="../index.html">Back to the index</a></p>
+</body>
+</html>

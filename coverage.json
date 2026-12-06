@@ -506,10 +506,10 @@
     "act_failed": 2,
     "act_passed": 4,
     "act_inapplicable": 10,
-    "local_tp": "",
-    "local_safe": "",
+    "local_tp": "static/scroll_region_no_keyboard_path.html",
+    "local_safe": "static/safe_scroll_region_keyboard_path.html",
     "guided": "",
-    "ground_truth": "ACT"
+    "ground_truth": "ACT + local"
   },
   {
     "sc": "2.1.4",

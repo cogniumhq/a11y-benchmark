@@ -695,6 +695,42 @@ for (var d = 1; d <= 7; d++) {
 <p><a href="https://example.com/training/orbit-module-two">Continue to module two</a></p>`,
   },
   {
+    dir: 'static', file: 'scroll_region_no_keyboard_path.html', expect: 'flag',
+    sc: ['2.1.3'], manual: [],
+    title: 'Timetable rows that scroll with no keyboard path',
+    note: '2.1.3. The berth timetable scrolls inside an overflow region that exposes no keyboard path, so keyboard-only readers cannot reach the off-screen rows. Aligns with W3C ACT rule 0ssw9k (scrollable element is keyboard accessible).',
+    body: `<p>Berth assignments for the fictional Harborlight Ferries evening sailings.</p>
+<div class="timetable-scroll" style="max-height:6rem;overflow-y:scroll;border:1px solid var(--line)">
+<table>
+<caption>Evening berth assignments</caption>
+<tr><th scope="col">Sailing</th><th scope="col">Berth</th></tr>
+<tr><td>Moonrise 18:05</td><td>B1</td></tr>
+<tr><td>Moonrise 19:10</td><td>B2</td></tr>
+<tr><td>Moonrise 20:15</td><td>B3</td></tr>
+<tr><td>Moonrise 21:20</td><td>B4</td></tr>
+<tr><td>Moonrise 22:25</td><td>B5</td></tr>
+</table>
+</div>`,
+  },
+  {
+    dir: 'static', file: 'safe_scroll_region_keyboard_path.html', expect: 'clean',
+    sc: ['2.1.3'], manual: [],
+    title: 'Timetable region reachable by keyboard',
+    note: 'Negative control for scroll_region_no_keyboard_path.html. The same timetable scrolls inside a labelled region with a keyboard path, so keyboard-only readers can reach every row.',
+    body: `<p>Berth assignments for the fictional Harborlight Ferries evening sailings.</p>
+<div class="timetable-scroll" tabindex="0" role="region" aria-label="Evening berth assignments" style="max-height:6rem;overflow-y:auto;border:1px solid var(--line)">
+<table>
+<caption>Evening berth assignments</caption>
+<tr><th scope="col">Sailing</th><th scope="col">Berth</th></tr>
+<tr><td>Moonrise 18:05</td><td>B1</td></tr>
+<tr><td>Moonrise 19:10</td><td>B2</td></tr>
+<tr><td>Moonrise 20:15</td><td>B3</td></tr>
+<tr><td>Moonrise 21:20</td><td>B4</td></tr>
+<tr><td>Moonrise 22:25</td><td>B5</td></tr>
+</table>
+</div>`,
+  },
+  {
     dir: 'static', file: 'single_key_shortcut.html', expect: 'flag',
     sc: ['2.1.4'], manual: [],
     title: 'A letter key opens a panel while notes can be typed',
