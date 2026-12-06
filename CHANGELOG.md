@@ -7,6 +7,15 @@ machine-readable manifest and schema versions are recorded with every release.
 
 ### Added
 
+- A **static** pair for WCAG **1.4.6** (Contrast (Enhanced)):
+  `static/text_contrast_enhanced_below.html` uses #767676 normal-size text on
+  white (about 4.54:1), which clears 1.4.3 but misses the 7:1 enhanced threshold;
+  `static/safe_text_contrast_enhanced.html` uses #595959 on white (about 7:1).
+  Ground truth follows
+  [WCAG 2.2 Understanding contrast (enhanced)](https://www.w3.org/WAI/WCAG22/Understanding/contrast-enhanced.html)
+  and W3C ACT rules `afw4f7` and `09o5cg`; `coverage.csv` had ACT failures and
+  no local pair.
+
 - A **static** pair for WCAG **1.4.9** (Images of Text (No Exception)):
   `static/brand_wordmark_image_of_text.html` presents the fictional Harborlight
   Ferries operator wordmark as an image containing text;

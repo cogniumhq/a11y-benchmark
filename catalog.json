@@ -13,9 +13,9 @@
     }
   },
   "counts": {
-    "total": 173,
-    "tp": 76,
-    "safe": 97
+    "total": 175,
+    "tp": 77,
+    "safe": 98
   },
   "cases": [
     {
@@ -478,6 +478,28 @@
       ],
       "derived_from_manual_rows": [],
       "notes": "Negative control for text_low_contrast.html. Instruction text uses a contrast ratio above 4.5:1."
+    },
+    {
+      "id": "static-text_contrast_enhanced_below",
+      "mode": "tp",
+      "path": "static/text_contrast_enhanced_below.html",
+      "min_criteria": {
+        "1.4.6": 1
+      },
+      "must_not_report": [],
+      "derived_from_manual_rows": [],
+      "notes": "The same normal-size instruction text uses #767676 on white (about 4.54:1): it clears WCAG 1.4.3 but fails the 7:1 enhanced-contrast threshold in WCAG 2.2 SC 1.4.6. Observable from computed text and background colours; aligns with W3C Understanding SC 1.4.6 and ACT rules afw4f7 and 09o5cg. Expected instances: 1."
+    },
+    {
+      "id": "static-safe_text_contrast_enhanced",
+      "mode": "safe",
+      "path": "static/safe_text_contrast_enhanced.html",
+      "min_criteria": {},
+      "must_not_report": [
+        "1.4.6"
+      ],
+      "derived_from_manual_rows": [],
+      "notes": "Negative control for text_contrast_enhanced_below.html. The same normal-size instruction text uses #595959 on white (about 7:1), meeting the WCAG 2.2 SC 1.4.6 enhanced-contrast threshold."
     },
     {
       "id": "static-brand_wordmark_image_of_text",
