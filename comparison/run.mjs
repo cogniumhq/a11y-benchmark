@@ -5,7 +5,7 @@
 //        --out <directory> [--suite latest-browser-served|all] [--tools axe,ibm,...] \
 //        [--chromium <executable>] [--cognium-export <file>] [--allow-unpinned]
 //
-//   node comparison/run.mjs --lane latest-browser-served-explore-2 | latest-browser-served-journey-pages \
+//   node comparison/run.mjs --lane latest-browser-served-explore-1 | latest-browser-served-explore-2 | latest-browser-served-journey-pages \
 //        --fixture-root <corpus> --out <directory> --tools cognium --cognium-export <file>
 //
 // `--lane` names a VARIANT of the published lane (lanes.mjs). A variant is
