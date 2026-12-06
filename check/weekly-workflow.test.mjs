@@ -34,5 +34,5 @@ test('the regression is filed by the script that the tests hold, with the job to
 
 test('filing runs only when the gap check failed, and the report is uploaded either way', () => {
   assert.match(WORKFLOW, /if: failure\(\) && steps\.gaps\.outputs\.fail == 'true'/);
-  assert.match(WORKFLOW, /uses: actions\/upload-artifact@v4\n\s+if: always\(\)/);
+  assert.match(WORKFLOW, /uses: actions\/upload-artifact@v7\n\s+if: always\(\)/);
 });
