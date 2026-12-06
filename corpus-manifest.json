@@ -9,7 +9,7 @@
   "generated": "2026-12-06",
   "counts": {
     "families": 16,
-    "cases": 431
+    "cases": 437
   },
   "digest_policy": "SHA-256 of parsed family JSON with the top-level generated field removed, serialized with JSON.stringify.",
   "families": [
@@ -22,8 +22,8 @@
     {
       "id": "pipeline",
       "file": "pipeline.json",
-      "case_count": 8,
-      "content_sha256": "sha256:dc32911f39b9cf155a0cd4f6a1412d38a4fe4731e32a60f85c478f59a7fc3d4c"
+      "case_count": 14,
+      "content_sha256": "sha256:fbb9f43cfad3af42536368da1140a09984831a93a06109c172bf0efb8fd59672"
     },
     {
       "id": "delivery",
