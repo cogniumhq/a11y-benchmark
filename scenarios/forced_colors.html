@@ -1,6 +1,7 @@
 <!--
-  forced_colors — broken
+  forced_colors — correct
   WCAG: 1.4.1, 1.4.11
+  expected outcome: pass
   journey: theming
   input/AT most affected: forced-colors
   The selected class is shown by a background fill and white text, which a forced-colours palette replaces, so the selection disappears in that mode. As authored it is a 7.5:1 fill, a lightness difference, on items that are not UI components. Expected outcome under WCAG 2.2: pass for 1.4.1 and 1.4.11 — WCAG 2.2 has no criterion for surviving a forced-colours theme. Kept as a robustness scenario.
@@ -10,10 +11,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>forced_colors — broken</title>
+<title>forced_colors — correct</title>
 <link rel="stylesheet" href="../fixture.css">
 </head>
-<body><main><h1>forced_colors — broken</h1>
+<body><main><h1>forced_colors — correct</h1>
 <p>The selected class is shown by a background fill and white text, which a forced-colours palette replaces, so the selection disappears in that mode. As authored it is a 7.5:1 fill, a lightness difference, on items that are not UI components. Expected outcome under WCAG 2.2: pass for 1.4.1 and 1.4.11 — WCAG 2.2 has no criterion for surviving a forced-colours theme. Kept as a robustness scenario.</p><hr><style>.sel{background:#30556e;color:#fff}
 @media (forced-colors: active){.sel{background:#30556e}}</style>
 <ul><li class="sel">Economy</li><li>Business</li></ul>
