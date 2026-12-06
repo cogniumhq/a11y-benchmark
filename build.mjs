@@ -769,6 +769,34 @@ document.addEventListener('keydown', function (ev) {
 <p>Boarding begins thirty minutes before departure.</p>`,
   },
 
+  {
+    dir: 'static', file: 'notice_refresh_no_postpone.html', expect: 'flag',
+    sc: ['2.2.4'], manual: [],
+    title: 'A harbour notice board that refreshes with no way to postpone it',
+    note: '2.2.4. The board reloads on a sixty-second meta refresh and offers no control to postpone, suppress, or consult the notices another way; a reader using the page is interrupted on the refresh schedule. Aligns with W3C ACT rule bisz58 (Meta element has no refresh delay (no exception)) and WCAG technique G110. Expected instances: 1.',
+    head: '<meta http-equiv="refresh" content="60;url=https://example.com/harbour/notices">',
+    body: `<p>Harbour notice board for the fictional port of Greyhook. All berth holders should read the notices below before requesting a berth.</p>
+<ul>
+<li>North pier dredging finishes Friday; expect wash near the fairway.</li>
+<li>Fuel barge hours move to 08:00 to 18:00 from next tide.</li>
+</ul>
+<p><a href="./safe_notice_refresh_postpone.html">The version that can be postponed</a></p>`,
+  },
+  {
+    dir: 'static', file: 'safe_notice_refresh_postpone.html', expect: 'clean',
+    sc: ['2.2.4'], manual: [],
+    title: 'The same notice board with a postpone control',
+    note: 'Negative control for notice_refresh_no_postpone.html. The same board keeps a control that postpones the refresh before it fires; a reader who needs more time is not interrupted on the refresh schedule.',
+    body: `<p>Harbour notice board for the fictional port of Greyhook. All berth holders should read the notices below before requesting a berth.</p>
+<ul>
+<li>North pier dredging finishes Friday; expect wash near the fairway.</li>
+<li>Fuel barge hours move to 08:00 to 18:00 from next tide.</li>
+</ul>
+<form action="./safe_notice_refresh_postpone.html" method="get">
+<button type="submit" name="refresh" value="later">Postpone the refresh</button>
+</form>`,
+  },
+
   // Boundary pairs for shapes external reviews keep raising (boundary-shapes.mjs).
   ...BOUNDARY_SHAPES,
 ];
