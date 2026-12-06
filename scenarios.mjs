@@ -646,13 +646,15 @@ const cases = [];
 for (const s of S) {
   for (const [kind, body, note] of [['broken', s.broken, s.brokenNote], ['correct', s.correct, s.correctNote]]) {
     const file = kind === 'broken' ? `${s.id}.html` : `safe_${s.id}.html`;
-    const header = `<!--\n  ${s.id} — ${kind}\n  WCAG: ${s.sc.join(', ')}\n  journey: ${s.journey}\n`
+    const passes = kind === 'correct' || s.outcome === 'pass';
+    const headerKind = passes ? 'correct' : 'broken';
+    const expectedOutcome = kind === 'broken' && s.outcome === 'pass' ? '  expected outcome: pass\n' : '';
+    const header = `<!--\n  ${s.id} — ${headerKind}\n  WCAG: ${s.sc.join(', ')}\n${expectedOutcome}  journey: ${s.journey}\n`
       + `  input/AT most affected: ${s.needsAt.join(', ')}\n  ${note}\n-->\n`;
-    const html = header + page(`${s.id} — ${kind}`, `<p>${note}</p><hr>${body}`);
+    const html = header + page(`${s.id} — ${headerKind}`, `<p>${note}</p><hr>${body}`);
     fs.writeFileSync(path.join(DIR, file), html);
     // A page that satisfies its criteria is a control, whatever its file name: it
     // asserts only what must NOT be reported.
-    const passes = kind === 'correct' || s.outcome === 'pass';
     cases.push({
       id: `scenario-${kind === 'broken' ? s.id : 'safe_' + s.id}`,
       mode: passes ? 'safe' : 'tp',
