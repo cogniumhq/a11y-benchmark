@@ -1,6 +1,6 @@
 {
   "description": "Remaining scenario types at their honest unit. Several target an input mode rather than a criterion family: label_in_name is the defect voice control is uniquely blocked by, dragging_required the one switch access is.",
-  "generated": "2026-12-06",
+  "generated": "2026-12-10",
   "counts": {
     "scenarios": 22,
     "cases": 44
@@ -180,8 +180,11 @@
       "method": [
         "runtime-dom",
         "ax-tree",
-        "visual"
+        "visual",
+        "interaction",
+        "state-exploration"
       ],
+      "state_dependency": "script",
       "input_at": [
         "keyboard",
         "sr-nvda"
@@ -193,7 +196,7 @@
       },
       "must_not_report": [],
       "expected_outcome": "fail",
-      "notes": "Results append on scroll with no announcement and no way to reach anything below the list — a keyboard user can never get past it to the footer."
+      "notes": "Scrolling to the end of the results appends flights and updates a visible count without announcing it. When Tab scrolls Terms into view, the update replaces the footer and drops keyboard focus to the page."
     },
     {
       "id": "scenario-safe_infinite_scroll",
@@ -205,8 +208,11 @@
       "method": [
         "runtime-dom",
         "ax-tree",
-        "visual"
+        "visual",
+        "interaction",
+        "state-exploration"
       ],
+      "state_dependency": "script",
       "input_at": [
         "keyboard",
         "sr-nvda"
@@ -218,7 +224,7 @@
         "4.1.3"
       ],
       "expected_outcome": "pass",
-      "notes": "An explicit control to load more, the count announced, and the footer always reachable."
+      "notes": "A Show more flights button appends results without moving focus. The count is announced and the next Tab reaches Terms."
     },
     {
       "id": "scenario-data_dashboard",

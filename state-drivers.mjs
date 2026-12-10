@@ -137,6 +137,18 @@ const INTERACTION = {
     post_condition: { kind: 'present', selector: '#po:not([hidden])' },
   },
 
+  // Paging. In the broken fixture Tab brings the footer into view and starts
+  // paging. In the corrected one Enter requests a batch from the focused button.
+  // The appended rows prove both drives reached a loaded batch.
+  'scenario-infinite_scroll': {
+    steps: [press('Tab'), { action: 'wait', selector: '#flights li:nth-child(36)' }],
+    post_condition: { kind: 'count-at-least', selector: '#flights li', count: 36 },
+  },
+  'scenario-safe_infinite_scroll': {
+    steps: [press('Tab'), press('Enter')],
+    post_condition: { kind: 'count-at-least', selector: '#flights li', count: 36 },
+  },
+
   // 2.5.7 Dragging Movements. The state worth reaching is "the list has been
   // reordered", and the page announces that into #order-status, which is empty
   // until something moves. Driven from the keyboard: the page supports the

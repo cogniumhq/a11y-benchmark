@@ -6,7 +6,7 @@
     "id": "cogniumhq/a11y-benchmark",
     "default_branch": "master"
   },
-  "generated": "2026-12-06",
+  "generated": "2026-12-10",
   "counts": {
     "families": 16,
     "cases": 431
@@ -47,7 +47,7 @@
       "id": "scenarios",
       "file": "scenarios.json",
       "case_count": 44,
-      "content_sha256": "sha256:806717cd5b067864ab7447e257024ec55fe3e73d5222d0abb076b6fd6928c20a"
+      "content_sha256": "sha256:1a33de70fed8cfb1bb7b87d1f40f2b92b637d282d12b522dce345b1c350b0920"
     },
     {
       "id": "media",
@@ -114,8 +114,8 @@
     {
       "id": "state-drivers",
       "file": "state-drivers.json",
-      "entry_count": 97,
-      "content_sha256": "sha256:2b17d74fe254f8b2fb8769e931cb6043b47213343b73d67d42e53dc306adfd7f"
+      "entry_count": 99,
+      "content_sha256": "sha256:2e52e36cf01d968c2048ef218f5be64d9de17cca13b8d45f53d1b0de5e7c1667"
     }
   ]
 }
