@@ -57,6 +57,20 @@
         "2.1.1",
         "4.1.2"
       ],
+      "review_criteria": [
+        "4.1.2"
+      ],
+      "review": [
+        {
+          "criterion": "4.1.2",
+          "needs_person": false,
+          "items": 0,
+          "records": 1,
+          "rules": [
+            "html/name-role-value"
+          ]
+        }
+      ],
       "findings": [
         {
           "rule": "html/focusable",
@@ -86,6 +100,8 @@
       "automated_findings": 0,
       "manual_review_items": 0,
       "found_criteria": [],
+      "review_criteria": [],
+      "review": [],
       "findings": []
     }
   ]
