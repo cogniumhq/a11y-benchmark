@@ -27,6 +27,23 @@ const page = (title, body, head = '') => `<!doctype html>
 ${body}
 </main><p><a href="../index.html">Back to the index</a></p></body></html>`;
 
+const flightList = `<style>#flights li { min-block-size: 5vh; }</style>
+<ul id="flights">${Array.from({ length: 24 }, (_, i) => `<li>BA${117 + i}</li>`).join('')}</ul>`;
+const flightFooter = '<footer id="flight-footer"><a id="terms" href="#terms">Terms</a></footer>';
+const appendFlightsScript = `const flights = document.getElementById('flights');
+const count = document.getElementById('flight-count');
+function appendFlights() {
+  const start = flights.children.length;
+  if (start === 48) return false;
+  for (let i = start; i < start + 12; i += 1) {
+    const row = document.createElement('li');
+    row.textContent = 'BA' + (117 + i);
+    flights.append(row);
+  }
+  count.textContent = 'Showing ' + flights.children.length + ' of 48 flights.';
+  return true;
+}`;
+
 const S = [
   {
     id: 'keyboard_trap', journey: 'overlay', sc: ['2.1.2'],
@@ -147,17 +164,37 @@ popover.addEventListener('keydown', function (event) {
     // control is right to abstain.
     id: 'infinite_scroll', journey: 'paging', sc: ['2.4.3', '4.1.3'],
     needsAt: ['keyboard', 'sr-nvda'],
-    brokenNote: 'Results append on scroll with no announcement and no way to reach anything '
-      + 'below the list — a keyboard user can never get past it to the footer.',
-    broken: `<ul id="l1"><li>BA117</li><li>BA118</li></ul>
-<div>Loading more as you scroll…</div>
-<footer><a href="#terms">Terms</a></footer>`,
-    correctNote: 'An explicit control to load more, the count announced, and the footer always '
-      + 'reachable.',
-    correct: `<ul id="l2"><li>BA117</li><li>BA118</li></ul>
-<button type="button" aria-controls="l2">Show 10 more flights</button>
-<p role="status" aria-live="polite">Showing 2 of 24 flights.</p>
-<footer><a href="#terms">Terms</a></footer>`,
+    brokenNote: 'Scrolling to the end of the results appends flights and updates a visible count '
+      + 'without announcing it. When Tab scrolls Terms into view, the update replaces the footer '
+      + 'and drops keyboard focus to the page.',
+    correctNote: 'A Show more flights button appends results without moving focus. The count is '
+      + 'announced and the next Tab reaches Terms.',
+    broken: `${flightList}
+<p id="flight-count">Showing 24 of 48 flights.</p>
+${flightFooter}
+<script>
+${appendFlightsScript}
+const observer = new IntersectionObserver(([entry]) => {
+  if (!entry.isIntersecting || !appendFlights()) return;
+  const footer = document.getElementById('flight-footer');
+  observer.unobserve(footer);
+  const replacement = footer.cloneNode(true);
+  footer.replaceWith(replacement);
+  if (flights.children.length < 48) observer.observe(replacement);
+});
+observer.observe(document.getElementById('flight-footer'));
+</script>`,
+    correct: `${flightList}
+<button type="button" id="more-flights" aria-controls="flights">Show more flights</button>
+<p id="flight-count" role="status">Showing 24 of 48 flights.</p>
+${flightFooter}
+<script>
+${appendFlightsScript}
+const more = document.getElementById('more-flights');
+more.addEventListener('click', () => {
+  if (appendFlights() && flights.children.length === 48) more.setAttribute('aria-disabled', 'true');
+});
+</script>`,
   },
   {
     id: 'data_dashboard', journey: 'data', sc: ['1.1.1', '1.3.1'],

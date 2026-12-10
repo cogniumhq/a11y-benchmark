@@ -3,7 +3,7 @@
   WCAG: 2.4.3, 4.1.3
   journey: paging
   input/AT most affected: keyboard, sr-nvda
-  Results append on scroll with no announcement and no way to reach anything below the list — a keyboard user can never get past it to the footer.
+  Scrolling to the end of the results appends flights and updates a visible count without announcing it. When Tab scrolls Terms into view, the update replaces the footer and drops keyboard focus to the page.
 -->
 <!doctype html>
 <html lang="en">
@@ -14,7 +14,32 @@
 <link rel="stylesheet" href="../fixture.css">
 </head>
 <body><main><h1>infinite_scroll — broken</h1>
-<p>Results append on scroll with no announcement and no way to reach anything below the list — a keyboard user can never get past it to the footer.</p><hr><ul id="l1"><li>BA117</li><li>BA118</li></ul>
-<div>Loading more as you scroll…</div>
-<footer><a href="#terms">Terms</a></footer>
+<p>Scrolling to the end of the results appends flights and updates a visible count without announcing it. When Tab scrolls Terms into view, the update replaces the footer and drops keyboard focus to the page.</p><hr><style>#flights li { min-block-size: 5vh; }</style>
+<ul id="flights"><li>BA117</li><li>BA118</li><li>BA119</li><li>BA120</li><li>BA121</li><li>BA122</li><li>BA123</li><li>BA124</li><li>BA125</li><li>BA126</li><li>BA127</li><li>BA128</li><li>BA129</li><li>BA130</li><li>BA131</li><li>BA132</li><li>BA133</li><li>BA134</li><li>BA135</li><li>BA136</li><li>BA137</li><li>BA138</li><li>BA139</li><li>BA140</li></ul>
+<p id="flight-count">Showing 24 of 48 flights.</p>
+<footer id="flight-footer"><a id="terms" href="#terms">Terms</a></footer>
+<script>
+const flights = document.getElementById('flights');
+const count = document.getElementById('flight-count');
+function appendFlights() {
+  const start = flights.children.length;
+  if (start === 48) return false;
+  for (let i = start; i < start + 12; i += 1) {
+    const row = document.createElement('li');
+    row.textContent = 'BA' + (117 + i);
+    flights.append(row);
+  }
+  count.textContent = 'Showing ' + flights.children.length + ' of 48 flights.';
+  return true;
+}
+const observer = new IntersectionObserver(([entry]) => {
+  if (!entry.isIntersecting || !appendFlights()) return;
+  const footer = document.getElementById('flight-footer');
+  observer.unobserve(footer);
+  const replacement = footer.cloneNode(true);
+  footer.replaceWith(replacement);
+  if (flights.children.length < 48) observer.observe(replacement);
+});
+observer.observe(document.getElementById('flight-footer'));
+</script>
 </main><p><a href="../index.html">Back to the index</a></p></body></html>
