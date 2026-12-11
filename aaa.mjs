@@ -38,7 +38,7 @@ const page = (title, body, { style = '', script = '', lang = 'en' } = {}) => `<!
 </head>
 <body>
 ${body}
-<p><a href="../index.html">Back to the index</a></p>${script ? `\n<script>\n${script}\n</script>` : ''}
+<footer><p><a href="../index.html">Back to the index</a></p></footer>${script ? `\n<script>\n${script}\n</script>` : ''}
 </body>
 </html>`;
 
@@ -192,7 +192,7 @@ const CLASSIFICATION = [
 
 // --- the matched pairs ------------------------------------------------------
 
-const back = '<p><a href="index.html">Back to the AAA index</a></p>';
+const back = '<footer><p><a href="index.html">Back to the AAA index</a></p></footer>';
 
 const PAIRS = [
   {

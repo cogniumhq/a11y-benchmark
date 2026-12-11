@@ -52,7 +52,7 @@ const page = (title, body, script) => `<!doctype html>
 ${body}
 <p id="state" role="status">Not yet activated.</p>
 </main>
-<p><a href="../index.html">Back to the index</a></p>
+<footer><p><a href="../index.html">Back to the index</a></p></footer>
 <script>
 ${script}
 </script>

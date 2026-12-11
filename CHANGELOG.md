@@ -5,6 +5,31 @@ machine-readable manifest and schema versions are recorded with every release.
 
 ## Unreleased
 
+### Changed (markup, not ground truth)
+
+- Every fixture's trailing **"Back to the index"** link is now wrapped in a
+  `<footer>`, so the corpus's own navigation chrome sits inside a landmark
+  instead of outside every landmark (#132). The 14 emission sites in the 13
+  generators that write it changed from
+  `<p><a href="../index.html">Back to the index</a></p>` to
+  `<footer><p><a href="../index.html">Back to the index</a></p></footer>`;
+  the 400 fixture pages are regenerated, not hand-edited. The `aaa` family's
+  second link ("Back to the AAA index") is wrapped the same way.
+
+  No `case_id`, `min_criteria`, `must_not_report`, expectation header or
+  manifest entry changes, so no `assertion_sha256` expires and no adjudication
+  record is invalidated. This is a change to page markup that was never the
+  subject of any case, not a change to an assertion.
+
+  Why: for any check that asks whether page content is contained by a landmark
+  — axe's `region` rule, Conformis's `AX-30/1.3.1-landmark-content` — this one
+  `<p>` *was* the measurement. It stood outside `<main>` on nearly every page,
+  identically on a defect page and on its corrected twin, so such a check
+  deviated on 367 of the 442 labelled pages and on both halves of every twin
+  pair. Measured over the same 442 pages at the same harness, the wrap takes
+  that reading to 8 of 442, and the eight that remain are real out-of-landmark
+  content. See cogniumhq/conformis#2011.
+
 ### Added
 
 - A **static** pair for WCAG **1.4.9** (Images of Text (No Exception)):
