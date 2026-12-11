@@ -13,8 +13,16 @@ machine-readable manifest and schema versions are recorded with every release.
   generators that write it changed from
   `<p><a href="../index.html">Back to the index</a></p>` to
   `<footer><p><a href="../index.html">Back to the index</a></p></footer>`;
-  the 400 fixture pages are regenerated, not hand-edited. The `aaa` family's
-  second link ("Back to the AAA index") is wrapped the same way.
+  the 400 fixture pages are regenerated, not hand-edited.
+
+  `aaa` pair pages carry a second link of their own ("Back to the AAA index").
+  Both links go in **one** `<footer>`, not one each: two sibling `<footer>`
+  elements would be two unnamed `contentinfo` landmarks on every aaa pair page,
+  which is a different defect of the same family (axe `landmark-unique`). We
+  measured that on the way: wrapping each separately took
+  `AX-30/1.3.1-landmark-names` — a control that *does* carry WCAG 1.3.1 — from
+  0 to 26 aaa pages and 52 deviations, on both halves of all 13 aaa twin pairs.
+  With the single footer it stays at 0.
 
   No `case_id`, `min_criteria`, `must_not_report`, expectation header or
   manifest entry changes, so no `assertion_sha256` expires and no adjudication

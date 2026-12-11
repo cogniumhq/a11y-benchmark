@@ -28,7 +28,7 @@ const DIR = path.join(ROOT, 'aaa');
 
 const UNDERSTANDING = (slug) => `https://www.w3.org/WAI/WCAG22/Understanding/${slug}.html`;
 
-const page = (title, body, { style = '', script = '', lang = 'en' } = {}) => `<!doctype html>
+const page = (title, body, { style = '', script = '', lang = 'en', back = '' } = {}) => `<!doctype html>
 <html lang="${lang}">
 <head>
 <meta charset="utf-8">
@@ -38,7 +38,7 @@ const page = (title, body, { style = '', script = '', lang = 'en' } = {}) => `<!
 </head>
 <body>
 ${body}
-<footer><p><a href="../index.html">Back to the index</a></p></footer>${script ? `\n<script>\n${script}\n</script>` : ''}
+<footer>${back}<p><a href="../index.html">Back to the index</a></p></footer>${script ? `\n<script>\n${script}\n</script>` : ''}
 </body>
 </html>`;
 
@@ -192,7 +192,7 @@ const CLASSIFICATION = [
 
 // --- the matched pairs ------------------------------------------------------
 
-const back = '<footer><p><a href="index.html">Back to the AAA index</a></p></footer>';
+const back = '<p><a href="index.html">Back to the AAA index</a></p>';
 
 const PAIRS = [
   {
@@ -214,7 +214,7 @@ const PAIRS = [
     <label for="t">Telephone</label><input id="t" name="t" type="text">
     <button type="submit">Save</button>
   </form>
-</div>` + back),
+</div>`, { back }),
     corrected: page('Contact preferences', `<header><p>Example service</p></header>
 <nav aria-label="Account shortcuts">
   <a href="#account" aria-label="Account"><span aria-hidden="true">&#9733;</span></a>
@@ -228,7 +228,7 @@ const PAIRS = [
     <label for="t">Telephone</label><input id="t" name="t" type="tel" autocomplete="tel">
     <button type="submit">Save</button>
   </form>
-</main>` + back),
+</main>`, { back }),
   },
   {
     id: 'visual_presentation', sc: '1.4.8', journey: 'display-adapt', ui_state: 'default',
@@ -249,7 +249,7 @@ margins, with line spacing under 1.5 and almost no space between paragraphs.</p>
 <p>Justification opens rivers of white space that run down the block, and tight leading makes
 it easy to lose your place when returning to the start of the next line. Both effects are
 worse for readers who track lines slowly.</p>
-</main>` + back, {
+</main>`, { back,
       style: `/* lift fixture.css's 70ch caps on body and p, so lines run the full width */
 body, main { max-width: none; }
 main p {
@@ -271,7 +271,7 @@ start edge only, with line spacing of 1.6 and paragraph spacing 1.5 times that.<
 <p>Ragged-edge setting keeps word spacing even, so no rivers of white space open down the
 block, and the looser leading makes it easier to find the start of the next line. Both
 help readers who track lines slowly.</p>
-</main>` + back, {
+</main>`, { back,
       // 50ch, not 70ch: with a proportional font 70ch measured 87-92 characters per
       // line, so the control itself ran past 1.4.8's 80; 50ch measures 69-71 (#56).
       style: `main p {
@@ -296,7 +296,7 @@ help readers who track lines slowly.</p>
 <main>
   <h1>Refund timescales</h1>
   <p>Refunds are returned to the original payment method.</p>
-</main>` + back),
+</main>`, { back }),
     corrected: page('Refund timescales', `<nav aria-label="Breadcrumb">
   <ol>
     <li><a href="#home">Home</a></li>
@@ -313,7 +313,7 @@ help readers who track lines slowly.</p>
 <main>
   <h1>Refund timescales</h1>
   <p>Refunds are returned to the original payment method.</p>
-</main>` + back),
+</main>`, { back }),
   },
   {
     id: 'section_headings', sc: '2.4.10', journey: 'navigate', ui_state: 'default',
@@ -329,7 +329,7 @@ help readers who track lines slowly.</p>
 <p>Report repairs in writing and keep a copy.</p>
 <p class="fake-heading"><b>Ending the tenancy</b></p>
 <p>Give notice in the form your agreement requires.</p>
-</main>` + back, { style: '.fake-heading { font-size: 1.3em; margin-block-start: 1.4em; }' }),
+</main>`, { back, style: '.fake-heading { font-size: 1.3em; margin-block-start: 1.4em; }' }),
     corrected: page('Tenancy guide', `<main>
 <h1>Tenancy guide</h1>
 <section>
@@ -344,7 +344,7 @@ help readers who track lines slowly.</p>
   <h2>Ending the tenancy</h2>
   <p>Give notice in the form your agreement requires.</p>
 </section>
-</main>` + back),
+</main>`, { back }),
   },
   {
     id: 'abbreviations', sc: '3.1.4', journey: 'navigate', ui_state: 'default',
@@ -356,7 +356,7 @@ help readers who track lines slowly.</p>
 <h1>Conformance summary</h1>
 <p>The audit covered WCAG 2.2 at AA, checked ARIA usage against the APG, and recorded one
 failure per SC. The PR is open against the WG repository.</p>
-</main>` + back),
+</main>`, { back }),
     corrected: page('Conformance summary', `<main>
 <h1>Conformance summary</h1>
 <p>The audit covered <abbr title="Web Content Accessibility Guidelines">WCAG</abbr> 2.2 at AA,
@@ -374,7 +374,7 @@ checked <abbr title="Accessible Rich Internet Applications">ARIA</abbr> usage ag
   <dt>PR</dt><dd>Pull Request</dd>
   <dt>WG</dt><dd>Working Group</dd>
 </dl>
-</main>` + back),
+</main>`, { back }),
   },
   {
     id: 'help', sc: '3.3.5', journey: 'help', ui_state: 'default',
@@ -389,7 +389,7 @@ checked <abbr title="Accessible Rich Internet Applications">ARIA</abbr> usage ag
   <input id="ref" name="ref" type="text">
   <button type="submit">Continue</button>
 </form>
-</main>` + back),
+</main>`, { back }),
     corrected: page('Claim a refund', `<header>
   <nav aria-label="Support"><a href="#help">Help</a></nav>
 </header>
@@ -405,7 +405,7 @@ checked <abbr title="Accessible Rich Internet Applications">ARIA</abbr> usage ag
 <h2 id="help">If you are stuck</h2>
 <p>Email <a href="mailto:support@example.com">support@example.com</a> or call 0000 000 0000,
 Monday to Friday.</p>
-</main>` + back),
+</main>`, { back }),
   },
   {
     id: 'accessible_auth_enhanced', sc: '3.3.9', journey: 'auth-challenge', ui_state: 'default',
@@ -433,7 +433,7 @@ Monday to Friday.</p>
 
   <button type="submit">Sign in</button>
 </form>
-</main>` + back),
+</main>`, { back }),
     corrected: page('Sign in', `<main>
 <h1>Sign in</h1>
 <form action="#" method="get">
@@ -448,7 +448,7 @@ Monday to Friday.</p>
 <h2>Other ways to sign in</h2>
 <p>You can <a href="#email-link">have a sign-in link emailed to you</a> instead. Password
 managers work on this form, and pasting is allowed.</p>
-</main>` + back),
+</main>`, { back }),
   },
   {
     id: 'no_timing', sc: '2.2.3', journey: 'session', ui_state: 'timed-out',
@@ -467,7 +467,7 @@ managers work on this form, and pasting is allowed.</p>
   <textarea id="d" name="d" rows="6"></textarea>
   <button type="submit">Send</button>
 </form>
-</main>` + back, {
+</main>`, { back,
       script: `// A time limit on content that is neither real-time nor essential.
 var left = 30;
 var clock = document.getElementById('clock');
@@ -491,7 +491,7 @@ var timer = setInterval(function () {
   <textarea id="d" name="d" rows="6"></textarea>
   <button type="submit">Send</button>
 </form>
-</main>` + back),
+</main>`, { back }),
   },
   {
     id: 're_authenticating', sc: '2.2.5', journey: 'session', ui_state: 'timed-out',
@@ -508,7 +508,7 @@ var timer = setInterval(function () {
   <button type="submit">Continue</button>
 </form>
 <p id="state" role="status"></p>
-</main>` + back, {
+</main>`, { back,
       script: `// Re-authentication discards the work in progress.
 document.getElementById('expire').addEventListener('click', function () {
   document.getElementById('a').value = '';
@@ -526,7 +526,7 @@ document.getElementById('expire').addEventListener('click', function () {
   <button type="submit">Continue</button>
 </form>
 <p id="state" role="status"></p>
-</main>` + back, {
+</main>`, { back,
       script: `// Re-authentication preserves and restores the work in progress.
 document.getElementById('expire').addEventListener('click', function () {
   var kept = {
@@ -553,7 +553,7 @@ document.getElementById('expire').addEventListener('click', function () {
 <h1>Settings</h1>
 ${Array.from({ length: 12 }, (_, i) => `<p><button type="button">Option ${i + 1}</button></p>`).join('\n')}
 </main>
-<div class="sticky-footer">Sticky footer that overlaps the focused control</div>` + back, {
+<div class="sticky-footer">Sticky footer that overlaps the focused control</div>`, { back,
       style: `.sticky-footer {
   position: fixed;
   inset-block-end: 0;
@@ -569,7 +569,7 @@ main { padding-block-end: 0; }`,
 <h1>Settings</h1>
 ${Array.from({ length: 12 }, (_, i) => `<p><button type="button">Option ${i + 1}</button></p>`).join('\n')}
 </main>
-<div class="sticky-footer">Sticky footer that never overlaps the focused control</div>` + back, {
+<div class="sticky-footer">Sticky footer that never overlaps the focused control</div>`, { back,
       style: `.sticky-footer {
   position: fixed;
   inset-block-end: 0;
@@ -597,7 +597,7 @@ a, button { scroll-margin-block-end: 7em; }`,
 <p><a href="#weekly">Weekly digest</a></p>
 <p><button type="button">Subscribe</button></p>
 <p><a href="#archive">Read the archive</a></p>
-</main>` + back, {
+</main>`, { back,
       style: `a:focus, button:focus {
   outline: 1px dotted #c9cdd2;
   outline-offset: 0;
@@ -608,7 +608,7 @@ a, button { scroll-margin-block-end: 7em; }`,
 <p><a href="#weekly">Weekly digest</a></p>
 <p><button type="button">Subscribe</button></p>
 <p><a href="#archive">Read the archive</a></p>
-</main>` + back, {
+</main>`, { back,
       style: `a:focus-visible, button:focus-visible {
   outline: 3px solid #0b4f8a;
   outline-offset: 2px;
@@ -631,7 +631,7 @@ a, button { scroll-margin-block-end: 7em; }`,
   <button type="button" id="inc">Increase</button>
 </p>
 <p id="mode" role="status">Input mode: any</p>
-</main>` + back, {
+</main>`, { back,
       script: `// Using a pointer disables the keyboard path. The restriction is not essential.
 var value = 1;
 var out = document.getElementById('n');
@@ -667,7 +667,7 @@ function onKey(event) {
   <button type="button" id="inc">Increase</button>
 </p>
 <p id="mode" role="status">Input mode: any</p>
-</main>` + back, {
+</main>`, { back,
       script: `// Both mechanisms stay active at all times; neither disables the other.
 var value = 1;
 var out = document.getElementById('n');
@@ -696,7 +696,7 @@ function step(by) { value = Math.max(1, value + by); out.textContent = String(va
   <button type="submit" id="send">Send now</button>
 </form>
 <p id="state" role="status"></p>
-</main>` + back, {
+</main>`, { back,
       script: `// Final on first press: no review, no confirmation, no reversal.
 document.getElementById('f').addEventListener('submit', function (event) {
   event.preventDefault();
@@ -721,7 +721,7 @@ document.getElementById('f').addEventListener('submit', function (event) {
 
 <p id="state" role="status"></p>
 <p id="undo" hidden><button type="button" id="reverse">Cancel this payment</button></p>
-</main>` + back, {
+</main>`, { back,
       script: `// Checked, then reviewed and confirmed, then reversible.
 var form = document.getElementById('f');
 var review = document.getElementById('review');
