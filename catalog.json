@@ -13,9 +13,9 @@
     }
   },
   "counts": {
-    "total": 177,
-    "tp": 78,
-    "safe": 99
+    "total": 179,
+    "tp": 79,
+    "safe": 100
   },
   "cases": [
     {
@@ -942,6 +942,28 @@
       ],
       "derived_from_manual_rows": [],
       "notes": "Negative control for heading_image_of_text.html. The same headline is real text with CSS instead of an image."
+    },
+    {
+      "id": "static-notice_refresh_no_postpone",
+      "mode": "tp",
+      "path": "static/notice_refresh_no_postpone.html",
+      "min_criteria": {
+        "2.2.4": 1
+      },
+      "must_not_report": [],
+      "derived_from_manual_rows": [],
+      "notes": "2.2.4. The board reloads on a sixty-second meta refresh and offers no control to postpone, suppress, or consult the notices another way; a reader using the page is interrupted on the refresh schedule. Aligns with W3C ACT rule bisz58 (Meta element has no refresh delay (no exception)) and WCAG technique G110. Expected instances: 1."
+    },
+    {
+      "id": "static-safe_notice_refresh_postpone",
+      "mode": "safe",
+      "path": "static/safe_notice_refresh_postpone.html",
+      "min_criteria": {},
+      "must_not_report": [
+        "2.2.4"
+      ],
+      "derived_from_manual_rows": [],
+      "notes": "Negative control for notice_refresh_no_postpone.html. The same board keeps a control that postpones the refresh before it fires; a reader who needs more time is not interrupted on the refresh schedule."
     },
     {
       "id": "static-text_contrast_just_below_aa",
