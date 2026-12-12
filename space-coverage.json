@@ -1,14 +1,14 @@
 {
   "description": "Maturity of the enumerated test space. A represented value is named by at least one fixture; executable means a route to evidence exists; executed and verified require a current record in the evidence ledger. The states are strictly nested and a value can never be counted in a state it has not reached.",
-  "generated": "2026-12-06",
-  "cases": 437,
+  "generated": "2026-12-12",
+  "cases": 439,
   "maturity_states": [
     "represented",
     "executable",
     "executed",
     "verified"
   ],
-  "corpus_content_digest": "sha256:d2de246993dcdf84add62385d8a0347eafc319a6d7d127b9a5db9dc46355928d",
+  "corpus_content_digest": "sha256:ff3e44fb0f517ae1cdded80ab73d4558c71a370adae8e3cb660b8a28822a2c9a",
   "evidence": {
     "records": 72,
     "current": 0,

@@ -409,6 +409,20 @@ ${Array.from({ length: 12 }, (_, i) => `<p><button${i === 11 ? ' class="focus-ta
     body: `<p style="color:#333;background:#fff">Choose a departure time to continue.</p>`,
   },
   {
+    dir: 'static', file: 'text_contrast_enhanced_below.html', expect: 'flag',
+    sc: ['1.4.6'], manual: [],
+    title: 'Body text below enhanced contrast',
+    note: 'The same normal-size instruction text uses #767676 on white (about 4.54:1): it clears WCAG 1.4.3 but fails the 7:1 enhanced-contrast threshold in WCAG 2.2 SC 1.4.6. Observable from computed text and background colours; aligns with W3C Understanding SC 1.4.6 and ACT rules afw4f7 and 09o5cg. Expected instances: 1.',
+    body: `<p style="color:#767676;background:#fff">Choose a departure time to continue.</p>`,
+  },
+  {
+    dir: 'static', file: 'safe_text_contrast_enhanced.html', expect: 'clean',
+    sc: ['1.4.6'], manual: [],
+    title: 'Body text meeting enhanced contrast',
+    note: 'Negative control for text_contrast_enhanced_below.html. The same normal-size instruction text uses #595959 on white (about 7:1), meeting the WCAG 2.2 SC 1.4.6 enhanced-contrast threshold.',
+    body: `<p style="color:#595959;background:#fff">Choose a departure time to continue.</p>`,
+  },
+  {
     dir: 'static', file: 'brand_wordmark_image_of_text.html', expect: 'flag',
     sc: ['1.4.9'], manual: [],
     title: 'Brand wordmark rendered as an image',

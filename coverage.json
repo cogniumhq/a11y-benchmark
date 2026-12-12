@@ -346,10 +346,10 @@
     "act_failed": 24,
     "act_passed": 23,
     "act_inapplicable": 22,
-    "local_tp": "",
-    "local_safe": "",
+    "local_tp": "static/text_contrast_enhanced_below.html",
+    "local_safe": "static/safe_text_contrast_enhanced.html",
     "guided": "",
-    "ground_truth": "ACT"
+    "ground_truth": "ACT + local"
   },
   {
     "sc": "1.4.7",
