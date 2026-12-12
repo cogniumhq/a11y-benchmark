@@ -96,9 +96,10 @@ test('release builder emits reproducible metadata and valid checksums', () => {
     assert.ok(metadata.known_gaps.surfaces.represented >= metadata.known_gaps.surfaces.represented_natively);
     assert.equal(metadata.known_gaps.surfaces.executed, 0);
     assert.equal(metadata.known_gaps.surfaces.verified, 0);
+    const pipeline = JSON.parse(fs.readFileSync(path.join(ROOT, 'pipeline.json'), 'utf8'));
     assert.deepEqual(metadata.included.pipeline_integrity, {
-      cases: 8,
-      pairs: 4,
+      cases: pipeline.cases.length,
+      pairs: new Set(pipeline.cases.map(({ pair }) => pair)).size,
     });
     assert.deepEqual(metadata.included.human_protocols, { protocols: 8 });
     assert.equal(

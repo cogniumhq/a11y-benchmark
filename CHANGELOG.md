@@ -12,6 +12,12 @@ machine-readable manifest and schema versions are recorded with every release.
   depth 1 and attributes `<case path>#s:<state hash>` findings to their case
   page only in exploration lanes; the default published lane remains unchanged.
 
+- Three **pipeline-integrity** pairs for unreachable and partially reachable
+  sites: a refused connection, a refused TLS handshake and an entry page whose
+  linked page cannot be reached. Each case describes deterministic local
+  loopback fault injection; the corrected result identifies the site-level
+  problem and names pages that were not read. No external host is contacted.
+
 - A **static** pair for WCAG **1.4.9** (Images of Text (No Exception)):
   `static/brand_wordmark_image_of_text.html` presents the fictional Harborlight
   Ferries operator wordmark as an image containing text;

@@ -11,15 +11,18 @@ const cases = pipeline.cases;
 const byId = (id) => cases.find((testCase) => testCase.id === id);
 const isSubset = (subset, superset) => subset.every((value) => superset.includes(value));
 
-test('pipeline family contains four broken/control pairs with unique IDs', () => {
+test('pipeline family contains seven broken/control pairs with unique IDs', () => {
   assert.equal(pipeline.format, 'cognium-a11y-pipeline-cases');
   assert.equal(pipeline.format_version, '1.0.0');
-  assert.equal(cases.length, 8);
-  assert.equal(new Set(cases.map(({ id }) => id)).size, 8);
+  assert.equal(cases.length, 14);
+  assert.equal(new Set(cases.map(({ id }) => id)).size, 14);
   assert.deepEqual([...new Set(cases.map(({ pair }) => pair))].sort(), [
     'deep_site',
     'entry_not_sampled',
     'no_declared_flow',
+    'site_partial',
+    'site_unreachable_no_answer',
+    'site_unreachable_tls',
     'vacuous_pass',
   ]);
   for (const pair of new Set(cases.map(({ pair }) => pair))) {
@@ -101,6 +104,32 @@ test('flow criteria cannot pass until a flow and its steps are declared', () => 
   assert.equal(control.assertion.inputs.flow_declared, true);
   assert.equal(control.assertion.inputs.declared_steps.length, 2);
   assert.equal(control.assertion.expected_execution.status, 'completed');
+});
+
+test('unreachable and partial targets use deterministic local fault injection and report unread pages', () => {
+  const reachability = cases.filter(({ assertion }) => assertion.kind === 'site-reachability');
+  assert.equal(reachability.length, 6);
+  for (const pair of ['site_unreachable_no_answer', 'site_unreachable_tls', 'site_partial']) {
+    const broken = reachability.find((testCase) => testCase.pair === pair && testCase.mode === 'tp');
+    const control = reachability.find((testCase) => testCase.pair === pair && testCase.mode === 'safe');
+    assert.ok(broken, `${pair} broken case`);
+    assert.ok(control, `${pair} control`);
+    for (const testCase of [broken, control]) {
+      const { simulation } = testCase.assertion.inputs;
+      const expected = testCase.assertion.expected_execution;
+      assert.equal(simulation.transport, 'loopback-fault-injection');
+      assert.equal(['connection-refused', 'tls-handshake-refused', 'second-page-unreachable'].includes(simulation.fault), true);
+      assert.equal(expected.status, 'error');
+      assert.equal(expected.error.required, true);
+      assert.equal(expected.forbidden_verdicts.includes('pass'), true);
+    }
+    assert.equal(control.assertion.inputs.reported_pages.length > 0, pair === 'site_partial');
+    assert.ok(control.assertion.inputs.unread_pages.length > 0, `${pair} names unread pages`);
+    assert.notEqual(broken.assertion.inputs.reported_status, control.assertion.inputs.reported_status);
+  }
+  const partial = reachability.find((testCase) => testCase.pair === 'site_partial' && testCase.mode === 'safe');
+  assert.deepEqual(partial.assertion.inputs.reported_pages, ['/']);
+  assert.deepEqual(partial.assertion.inputs.unread_pages, ['/results.html']);
 });
 
 test('no broken pipeline state can be credited as pass', () => {
