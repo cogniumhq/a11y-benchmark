@@ -234,11 +234,14 @@ are described in [EVIDENCE.md](EVIDENCE.md), and scoring in
 
 ### Pipeline integrity
 
-`pipeline/` turns four failure signatures into eight public synthetic cases:
+`pipeline/` turns seven failure signatures into fourteen public synthetic cases:
 each failing execution shape has a narrowly matched control. The deep-site and
 entry-sampling cases are actual linked sites whose manifests declare `entry`
 and every `step`; the other pairs isolate zero-examined passes and flow criteria
-run without a declared task.
+run without a declared task. Reachability cases specify deterministic
+loopback fault injection for a refused connection, a refused TLS handshake and
+a partial site. They never rely on an external host; the correct result names
+the site-level failure and lists every page that was not read.
 
 `pipeline.json` makes the execution oracle explicit for every case: required
 status, declared state, whether that state was reached, target observability,

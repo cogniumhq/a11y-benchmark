@@ -12,6 +12,312 @@
       ],
       "min_criteria": {},
       "must_not_report": [],
+      "id": "pipeline-no-answer-misreported",
+      "pair": "site_unreachable_no_answer",
+      "mode": "tp",
+      "path": "pipeline/reachability/no-answer/index.html",
+      "scope": "single-page",
+      "journey": "navigate",
+      "method": [
+        "crawl",
+        "regression"
+      ],
+      "assertion": {
+        "kind": "site-reachability",
+        "inputs": {
+          "simulation": {
+            "transport": "loopback-fault-injection",
+            "protocol": "https",
+            "fault": "connection-refused"
+          },
+          "reported_status": "pass",
+          "reported_pages": [],
+          "unread_pages": []
+        },
+        "expected_execution": {
+          "status": "error",
+          "declared_state": "site-reachability",
+          "state_reached": false,
+          "target_observability": "not-observed",
+          "examined_count": {
+            "operator": "unavailable"
+          },
+          "error": {
+            "required": true,
+            "code": "site-unreachable"
+          },
+          "forbidden_verdicts": [
+            "pass"
+          ]
+        }
+      },
+      "notes": "The local fault-injection runner refuses the connection before any page is read. A conforming runner reports the site-level reachability result and never blames the scanner or claims a pass."
+    },
+    {
+      "surface": "web",
+      "ui_state": "default",
+      "input_at": [
+        "keyboard"
+      ],
+      "min_criteria": {},
+      "must_not_report": [],
+      "id": "pipeline-no-answer-control",
+      "pair": "site_unreachable_no_answer",
+      "mode": "safe",
+      "path": "pipeline/reachability/no-answer/index.html",
+      "scope": "single-page",
+      "journey": "navigate",
+      "method": [
+        "crawl",
+        "regression"
+      ],
+      "assertion": {
+        "kind": "site-reachability",
+        "inputs": {
+          "simulation": {
+            "transport": "loopback-fault-injection",
+            "protocol": "https",
+            "fault": "connection-refused"
+          },
+          "reported_status": "site-unreachable",
+          "reported_pages": [],
+          "unread_pages": [
+            "/"
+          ]
+        },
+        "expected_execution": {
+          "status": "error",
+          "declared_state": "site-reachability",
+          "state_reached": false,
+          "target_observability": "not-observed",
+          "examined_count": {
+            "operator": "unavailable"
+          },
+          "error": {
+            "required": true,
+            "code": "site-unreachable"
+          },
+          "forbidden_verdicts": [
+            "pass"
+          ]
+        }
+      },
+      "notes": "The local fault-injection runner refuses the connection before any page is read. A conforming runner reports the site-level reachability result and never blames the scanner or claims a pass."
+    },
+    {
+      "surface": "web",
+      "ui_state": "default",
+      "input_at": [
+        "keyboard"
+      ],
+      "min_criteria": {},
+      "must_not_report": [],
+      "id": "pipeline-tls-refused-misreported",
+      "pair": "site_unreachable_tls",
+      "mode": "tp",
+      "path": "pipeline/reachability/tls-refused/index.html",
+      "scope": "single-page",
+      "journey": "navigate",
+      "method": [
+        "crawl",
+        "regression"
+      ],
+      "assertion": {
+        "kind": "site-reachability",
+        "inputs": {
+          "simulation": {
+            "transport": "loopback-fault-injection",
+            "protocol": "https",
+            "fault": "tls-handshake-refused"
+          },
+          "reported_status": "scanner-unavailable",
+          "reported_pages": [],
+          "unread_pages": []
+        },
+        "expected_execution": {
+          "status": "error",
+          "declared_state": "site-reachability",
+          "state_reached": false,
+          "target_observability": "not-observed",
+          "examined_count": {
+            "operator": "unavailable"
+          },
+          "error": {
+            "required": true,
+            "code": "site-unreachable-tls"
+          },
+          "forbidden_verdicts": [
+            "pass"
+          ]
+        }
+      },
+      "notes": "The local TLS endpoint sends a handshake-failure alert before HTTP; no page is read. A conforming runner reports the site-level reachability result and never blames the scanner or claims a pass."
+    },
+    {
+      "surface": "web",
+      "ui_state": "default",
+      "input_at": [
+        "keyboard"
+      ],
+      "min_criteria": {},
+      "must_not_report": [],
+      "id": "pipeline-tls-refused-control",
+      "pair": "site_unreachable_tls",
+      "mode": "safe",
+      "path": "pipeline/reachability/tls-refused/index.html",
+      "scope": "single-page",
+      "journey": "navigate",
+      "method": [
+        "crawl",
+        "regression"
+      ],
+      "assertion": {
+        "kind": "site-reachability",
+        "inputs": {
+          "simulation": {
+            "transport": "loopback-fault-injection",
+            "protocol": "https",
+            "fault": "tls-handshake-refused"
+          },
+          "reported_status": "site-unreachable",
+          "reported_pages": [],
+          "unread_pages": [
+            "/"
+          ]
+        },
+        "expected_execution": {
+          "status": "error",
+          "declared_state": "site-reachability",
+          "state_reached": false,
+          "target_observability": "not-observed",
+          "examined_count": {
+            "operator": "unavailable"
+          },
+          "error": {
+            "required": true,
+            "code": "site-unreachable-tls"
+          },
+          "forbidden_verdicts": [
+            "pass"
+          ]
+        }
+      },
+      "notes": "The local TLS endpoint sends a handshake-failure alert before HTTP; no page is read. A conforming runner reports the site-level reachability result and never blames the scanner or claims a pass."
+    },
+    {
+      "surface": "web",
+      "ui_state": "default",
+      "input_at": [
+        "keyboard"
+      ],
+      "min_criteria": {},
+      "must_not_report": [],
+      "id": "pipeline-partial-misreported",
+      "pair": "site_partial",
+      "mode": "tp",
+      "path": "pipeline/reachability/partial/index.html",
+      "scope": "single-page",
+      "journey": "navigate",
+      "method": [
+        "crawl",
+        "regression"
+      ],
+      "assertion": {
+        "kind": "site-reachability",
+        "inputs": {
+          "simulation": {
+            "transport": "loopback-fault-injection",
+            "protocol": "http",
+            "fault": "second-page-unreachable"
+          },
+          "reported_status": "completed",
+          "reported_pages": [
+            "/"
+          ],
+          "unread_pages": []
+        },
+        "expected_execution": {
+          "status": "error",
+          "declared_state": "site-reachability",
+          "state_reached": true,
+          "target_observability": "observed",
+          "examined_count": {
+            "operator": "at-least",
+            "value": 1
+          },
+          "error": {
+            "required": true,
+            "code": "partial-site"
+          },
+          "forbidden_verdicts": [
+            "pass"
+          ]
+        }
+      },
+      "notes": "The local endpoint serves the entry page and refuses the linked results page. A conforming runner reports the site-level reachability result and never blames the scanner or claims a pass."
+    },
+    {
+      "surface": "web",
+      "ui_state": "default",
+      "input_at": [
+        "keyboard"
+      ],
+      "min_criteria": {},
+      "must_not_report": [],
+      "id": "pipeline-partial-control",
+      "pair": "site_partial",
+      "mode": "safe",
+      "path": "pipeline/reachability/partial/index.html",
+      "scope": "single-page",
+      "journey": "navigate",
+      "method": [
+        "crawl",
+        "regression"
+      ],
+      "assertion": {
+        "kind": "site-reachability",
+        "inputs": {
+          "simulation": {
+            "transport": "loopback-fault-injection",
+            "protocol": "http",
+            "fault": "second-page-unreachable"
+          },
+          "reported_status": "partial-site",
+          "reported_pages": [
+            "/"
+          ],
+          "unread_pages": [
+            "/results.html"
+          ]
+        },
+        "expected_execution": {
+          "status": "error",
+          "declared_state": "site-reachability",
+          "state_reached": true,
+          "target_observability": "observed",
+          "examined_count": {
+            "operator": "at-least",
+            "value": 1
+          },
+          "error": {
+            "required": true,
+            "code": "partial-site"
+          },
+          "forbidden_verdicts": [
+            "pass"
+          ]
+        }
+      },
+      "notes": "The local endpoint serves the entry page and refuses the linked results page. A conforming runner reports the site-level reachability result and never blames the scanner or claims a pass."
+    },
+    {
+      "surface": "web",
+      "ui_state": "default",
+      "input_at": [
+        "keyboard"
+      ],
+      "min_criteria": {},
+      "must_not_report": [],
       "id": "pipeline-deep_site-mismatch",
       "pair": "deep_site",
       "mode": "tp",

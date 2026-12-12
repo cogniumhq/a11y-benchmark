@@ -47,6 +47,23 @@ const flowControl = [
   'pipeline/flow/control/index.html',
   'pipeline/flow/control/confirm.html',
 ];
+const reachabilityScenarios = [
+  {
+    id: 'no-answer', pair: 'site_unreachable_no_answer',
+    fault: 'connection-refused', protocol: 'https',
+    body: 'The local fault-injection runner refuses the connection before any page is read.',
+  },
+  {
+    id: 'tls-refused', pair: 'site_unreachable_tls',
+    fault: 'tls-handshake-refused', protocol: 'https',
+    body: 'The local TLS endpoint sends a handshake-failure alert before HTTP; no page is read.',
+  },
+  {
+    id: 'partial', pair: 'site_partial',
+    fault: 'second-page-unreachable', protocol: 'http',
+    body: 'The local endpoint serves the entry page and refuses the linked results page.',
+  },
+];
 
 fs.rmSync(DIR, { recursive: true, force: true });
 fs.mkdirSync(DIR, { recursive: true });
@@ -78,6 +95,10 @@ writePage('flow/control/index.html', 'Declared-flow entry',
   '<p><a href="confirm.html">Continue to confirmation</a></p>');
 writePage('flow/control/confirm.html', 'Declared-flow confirmation',
   '<p>The declared two-step task is complete.</p>');
+for (const scenario of reachabilityScenarios) {
+  writePage(`reachability/${scenario.id}/index.html`, 'Synthetic site reachability scenario',
+    `<p>${scenario.body} This description page is not the simulated target.</p>`);
+}
 
 const expectation = ({
   status,
@@ -107,6 +128,43 @@ const base = {
 };
 
 const cases = [
+  ...reachabilityScenarios.flatMap((scenario) => {
+    const path = `pipeline/reachability/${scenario.id}/index.html`;
+    const simulation = { transport: 'loopback-fault-injection', protocol: scenario.protocol, fault: scenario.fault };
+    const correctResult = scenario.id === 'partial'
+      ? { reported_status: 'partial-site', reported_pages: ['/'], unread_pages: ['/results.html'] }
+      : { reported_status: 'site-unreachable', reported_pages: [], unread_pages: ['/'] };
+    const brokenResult = scenario.id === 'no-answer'
+      ? { reported_status: 'pass', reported_pages: [], unread_pages: [] }
+      : scenario.id === 'tls-refused'
+        ? { reported_status: 'scanner-unavailable', reported_pages: [], unread_pages: [] }
+        : { reported_status: 'completed', reported_pages: ['/'], unread_pages: [] };
+    const errorCode = scenario.id === 'partial' ? 'partial-site'
+      : scenario.id === 'tls-refused' ? 'site-unreachable-tls' : 'site-unreachable';
+    const reached = scenario.id === 'partial';
+    const makeCase = (mode, reported) => ({
+      ...base,
+      id: `pipeline-${scenario.id}-${mode === 'tp' ? 'misreported' : 'control'}`,
+      pair: scenario.pair,
+      mode,
+      path,
+      scope: 'single-page',
+      journey: 'navigate',
+      method: ['crawl', 'regression'],
+      assertion: {
+        kind: 'site-reachability',
+        inputs: { simulation, ...reported },
+        expected_execution: expectation({
+          status: 'error', declaredState: 'site-reachability', stateReached: reached,
+          observability: reached ? 'observed' : 'not-observed',
+          examined: reached ? { operator: 'at-least', value: 1 } : { operator: 'unavailable' },
+          errorRequired: true, errorCode, forbidPass: true,
+        }),
+      },
+      notes: `${scenario.body} A conforming runner reports the site-level reachability result and never blames the scanner or claims a pass.`,
+    });
+    return [makeCase('tp', brokenResult), makeCase('safe', correctResult)];
+  }),
   {
     ...base,
     id: 'pipeline-deep_site-mismatch',
