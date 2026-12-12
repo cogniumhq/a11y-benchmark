@@ -26,6 +26,15 @@
 // block. They are exported under `beyond_claim` and printed on an AAA line of their own;
 // they never change an A/AA row, count or criterion.
 //
+// WHAT THE RUN LEFT TO A PERSON, PER CRITERION (`review_criteria`, `review`). The export used
+// to carry only `found_criteria` and a page-level `manual_review_items`, and a standing miss is
+// one (criterion, case) — so gaps.mjs could not tell a criterion a control EXAMINED and routed
+// to a person from one nothing ever looked at. Over the seven WCAG 1.4.1 cases in the Conformis
+// lane's standing-miss list, most were the former and the list rendered them all identically
+// (cogniumhq/conformis#2026). The witness already says it: an abstaining record carries
+// `counts.needsPerson`. This keeps the criterion it sits under, whether a person was asked, how
+// many items, and which controls — nothing else, and no record identifier.
+//
 // Each row also carries the GROUND TRUTH OF THE CORPUS IT RAN AGAINST — `mode` and
 // `declared_criteria`, read from the family manifest at `--fixture-root`. The export is
 // scored against a published baseline's case list (gaps.mjs), and that baseline was built
@@ -173,11 +182,30 @@ function wcagNodesByPage(graphNodes, { foldStateAnchors = false } = {}) {
 function normalizeCase(testCase, nodes, witnesses, { classify = false } = {}) {
   const grouped = new Map();
   const reviewRecords = new Set();
+  const reviewByCriterion = new Map();
+  const countedReview = new Set();
   for (const node of nodes) {
     for (const recordId of node.records || []) {
       const witness = witnesses?.[recordId];
       if (!witness) continue;
-      if (witness.verdict === 'abstain') reviewRecords.add(recordId);
+      if (witness.verdict === 'abstain') {
+        reviewRecords.add(recordId);
+        // WHICH CRITERION the review sits under, not just how many there were. A standing
+        // miss is one (criterion, case), so a page-level count cannot say whether THIS
+        // criterion was examined. Deduped by (criterion, record): one record can hang off
+        // more than one node of the same criterion, and it is still one item for a person.
+        const seen = reviewByCriterion.get(node.criterion)
+          || { criterion: node.criterion, needs_person: false, items: 0, records: 0, rules: new Set() };
+        if (!countedReview.has(`${node.criterion} ${recordId}`)) {
+          countedReview.add(`${node.criterion} ${recordId}`);
+          const items = Math.max(0, Number(witness.counts?.needsPerson) || 0);
+          seen.items += items;
+          seen.records += 1;
+          if (items > 0) seen.needs_person = true;
+          seen.rules.add(witness.control || 'unknown-control');
+        }
+        reviewByCriterion.set(node.criterion, seen);
+      }
       if (witness.verdict !== 'deviation') continue;
       const rule = witness.control || 'unknown-control';
       const item = grouped.get(rule) || { rule, criteria: new Set(), records: new Map() };
@@ -203,6 +231,10 @@ function normalizeCase(testCase, nodes, witnesses, { classify = false } = {}) {
     automated_findings: findings.reduce((sum, finding) => sum + finding.count, 0),
     manual_review_items: reviewRecords.size,
     found_criteria: [...new Set(findings.flatMap((finding) => finding.criteria))].sort(),
+    review_criteria: [...reviewByCriterion.keys()].sort(),
+    review: [...reviewByCriterion.values()]
+      .map((item) => ({ criterion: item.criterion, needs_person: item.needs_person, items: item.items, records: item.records, rules: [...item.rules].sort() }))
+      .sort((a, b) => a.criterion.localeCompare(b.criterion)),
     findings,
   };
 }

@@ -77,6 +77,10 @@ export function rowsFromCogniumExport(exported, baselineCases) {
       status: found ? 'ok' : 'error',
       automated_findings: found?.automated_findings || 0,
       matched_expected_criteria: matched,
+      // What the run left to a person, per criterion. An export made before import-cognium.mjs
+      // carried it has no `review` key at all, which is not the same as an empty one: the first
+      // means nobody looked, the second means nothing was routed. `standingMisses` keeps them apart.
+      ...(found && found.review !== undefined ? { review: found.review } : {}),
       findings: found?.findings || [],
     };
   });
@@ -158,6 +162,23 @@ export function candidateOnlyCases(baselineCases, candidateRows) {
   return candidateRows.filter((row) => !known.has(row.id)).map((row) => row.id);
 }
 
+/** What the run recorded under one missed criterion: was a person asked, or was it silent?
+ *
+ * cogniumhq/conformis#2026. "Still match nothing" says only that no declared criterion came
+ * back. It does not say whether anything LOOKED. A criterion a control examined and routed to a
+ * person raises a different engineering question from one nothing examined at all, and the list
+ * rendered them identically. `needs-person` is a control that got as far as a machine can and
+ * left the judgement half; `cannot-tell` is a control that could not run here and said so;
+ * `silent` is everything else. `not-carried` is an export from before import-cognium.mjs
+ * recorded it: unknown, which is not the same claim as silent and is not reported as one.
+ */
+export function routingOf(row, criterion) {
+  if (row.review === undefined) return 'not-carried';
+  const entry = (row.review || []).find((item) => item.criterion === criterion);
+  if (!entry) return 'silent';
+  return entry.needs_person ? 'needs-person' : 'cannot-tell';
+}
+
 export function standingMisses(rows) {
   const byCriterion = new Map();
   let cases = 0;
@@ -169,14 +190,28 @@ export function standingMisses(rows) {
     if (matched.size === 0) cases += 1;
     for (const criterion of missed) {
       const ids = byCriterion.get(criterion) || [];
-      ids.push(row.id);
+      const routing = routingOf(row, criterion);
+      const entry = (row.review || []).find((item) => item.criterion === criterion);
+      ids.push({ id: row.id, routing, items: entry?.items || 0, rules: entry?.rules || [] });
       byCriterion.set(criterion, ids);
     }
   }
+  const entries = [...byCriterion.values()].flat();
+  const routed = (name) => entries.filter((entry) => entry.routing === name).length;
   return {
     completeMisses: cases,
+    routing: { 'needs-person': routed('needs-person'), 'cannot-tell': routed('cannot-tell'), silent: routed('silent'), 'not-carried': routed('not-carried') },
     criteria: [...byCriterion.entries()].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0])),
   };
+}
+
+/** One standing-miss entry: the case, and what the run recorded under that criterion. */
+function standingEntry(entry) {
+  if (typeof entry === 'string') return entry;
+  if (entry.routing === 'needs-person') return `${entry.id} [needs-person x${entry.items}${entry.rules.length ? `, ${entry.rules.join(' ')}` : ''}]`;
+  if (entry.routing === 'cannot-tell') return `${entry.id} [cannot-tell${entry.rules.length ? `, ${entry.rules.join(' ')}` : ''}]`;
+  if (entry.routing === 'not-carried') return `${entry.id} [not-carried]`;
+  return `${entry.id} [silent]`;
 }
 
 function fmt(difference) {
@@ -266,8 +301,18 @@ export function renderReport(report) {
     lines.push(`### Standing misses (${tool.standing.completeMisses} known-defect cases still match nothing)`);
     lines.push('');
     if (!tool.standing.criteria.length) lines.push('None.');
+    else {
+      const r = tool.standing.routing || {};
+      lines.push('"Still match nothing" says only that no declared criterion came back; it does not say whether anything looked. '
+        + '`needs-person` is a control that examined the page and left the judgement to a person; `cannot-tell` is a control that could not run here; '
+        + '`silent` is a control that looked and found nothing, or none that ran. `not-carried` is an export made before the importer recorded this — unknown, not silent.');
+      lines.push('');
+      lines.push(`Routing: needs-person ${r['needs-person'] ?? 0}, cannot-tell ${r['cannot-tell'] ?? 0}, silent ${r.silent ?? 0}`
+        + (r['not-carried'] ? `, not-carried ${r['not-carried']}` : ''));
+      lines.push('');
+    }
     for (const [criterion, ids] of tool.standing.criteria) {
-      lines.push(`- ${criterion} (${ids.length}): ${ids.join(', ')}`);
+      lines.push(`- ${criterion} (${ids.length}): ${ids.map(standingEntry).join(', ')}`);
     }
     lines.push('');
   }

@@ -42,7 +42,12 @@ test('a known defect that loses a declared criterion is a regression, and one th
   assert.deepEqual(classified.falsePositives, []);
   const standing = standingMisses(after);
   assert.equal(standing.completeMisses, 2);
-  assert.deepEqual(standing.criteria.find(([criterion]) => criterion === '4.1.3')[1], ['patterns-alert']);
+  // cogniumhq/conformis#2026: an entry says which case AND what the run recorded under that
+  // criterion. This row comes from a `row()` with no `review` key — an export from before the
+  // importer carried it — so it reads `not-carried`, which is unknown and not a claim of silence.
+  assert.deepEqual(standing.criteria.find(([criterion]) => criterion === '4.1.3')[1],
+    [{ id: 'patterns-alert', routing: 'not-carried', items: 0, rules: [] }]);
+  assert.deepEqual(standing.routing, { 'needs-person': 0, 'cannot-tell': 0, silent: 0, 'not-carried': 3 });
 });
 
 test('a corrected control that gains a declared criterion is a false positive', () => {
@@ -155,4 +160,37 @@ test('a snapshot candidate carries its own lane metrics, and its extra cases are
   // extra case does not change that, it only stops it being the only unexplained thing
   assert.equal(report.tools[0].baseline.defect_cases, 1);
   assert.equal(report.tools[0].candidate.defect_cases, 2);
+});
+
+
+// cogniumhq/conformis#2026. "Still match nothing" covered two different outcomes: a criterion a
+// control EXAMINED and left to a person, and one nothing looked at. Over the seven WCAG 1.4.1
+// cases in the Conformis lane's list, most were the first and the list rendered them all alike.
+test('a miss routed to a person, one nothing could examine, and a silent one are three entries', () => {
+  const missing = (id, criterion, review) => ({
+    id, mode: 'tp', status: 'ok', path: `${id}.html`,
+    expected_criteria: [criterion], matched_expected_criteria: [], automated_findings: 0, findings: [],
+    ...(review === undefined ? {} : { review }),
+  });
+  const standing = standingMisses([
+    missing('color-status_color_only', '1.4.1', [{ criterion: '1.4.1', needs_person: true, items: 2, records: 1, rules: ['AX-38/1.4.1-like'] }]),
+    missing('color-disabled_state', '1.4.1', []),
+    missing('patterns-alert', '4.1.3', [{ criterion: '4.1.3', needs_person: false, items: 0, records: 1, rules: ['AX-09/4.1.3'] }]),
+    missing('old-export', '2.4.3', undefined),
+  ]);
+  assert.deepEqual(standing.routing, { 'needs-person': 1, 'cannot-tell': 1, silent: 1, 'not-carried': 1 });
+  const entries = Object.fromEntries(standing.criteria.flatMap(([, ids]) => ids).map((entry) => [entry.id, entry.routing]));
+  assert.deepEqual(entries, {
+    'color-status_color_only': 'needs-person',
+    'color-disabled_state': 'silent',
+    'patterns-alert': 'cannot-tell',
+    'old-export': 'not-carried',
+  });
+  // and the rendered line keeps them apart, which is the whole point
+  const z = { defect_cases_target_detected: 0, defect_cases: 0, expected_criteria_matched: 0, expected_criteria: 0, controls_target_clean: 0, control_cases: 0, errors: 0 };
+  const markdown = renderReport({ tools: [{ id: 'cognium', label: 'Cognium Conformis', baseline: z, candidate: z, regressions: [], falsePositives: [], reclassified: [], candidate_only: [], unclassified: [], standing }] });
+  const line = markdown.split('\n').find((text) => text.startsWith('- 1.4.1'));
+  assert.match(line, /color-status_color_only \[needs-person x2, AX-38\/1\.4\.1-like\]/);
+  assert.match(line, /color-disabled_state \[silent\]/);
+  assert.match(markdown, /Routing: needs-person 1, cannot-tell 1, silent 1, not-carried 1/);
 });
