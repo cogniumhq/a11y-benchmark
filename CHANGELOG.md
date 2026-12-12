@@ -7,6 +7,11 @@ machine-readable manifest and schema versions are recorded with every release.
 
 ### Added
 
+- A separately labelled `latest-browser-served-explore-1` comparison variant
+  for depth-1 state exploration. Its importer requires the report to record
+  depth 1 and attributes `<case path>#s:<state hash>` findings to their case
+  page only in exploration lanes; the default published lane remains unchanged.
+
 - A **static** pair for WCAG **1.4.9** (Images of Text (No Exception)):
   `static/brand_wordmark_image_of_text.html` presents the fictional Harborlight
   Ferries operator wordmark as an image containing text;

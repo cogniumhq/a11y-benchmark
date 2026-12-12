@@ -31,6 +31,7 @@ const ROOT = path.resolve(fileURLToPath(new URL('..', import.meta.url)));
 const COMPARISON = path.join(ROOT, 'comparison');
 const FIXTURE = path.join(ROOT, 'check/fixtures/comparison-lanes');
 const PINS = JSON.parse(fs.readFileSync(path.join(COMPARISON, 'pins.json'), 'utf8'));
+const EXPLORE1 = 'latest-browser-served-explore-1';
 const EXPLORE = 'latest-browser-served-explore-2';
 const JOURNEYS = 'latest-browser-served-journey-pages';
 const COMPLETED = new Date('2026-11-04T01:00:00Z');
@@ -39,16 +40,21 @@ const read = (file) => JSON.parse(fs.readFileSync(path.join(FIXTURE, file), 'utf
 const sha256 = (file) => crypto.createHash('sha256').update(fs.readFileSync(path.join(ROOT, file))).digest('hex');
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'comparison-lanes-'));
 
-function reportDir(edit = (report) => report) {
+function reportDir(edit = (report) => report, editGraph) {
   const dir = tmp();
-  fs.copyFileSync(path.join(FIXTURE, 'proofgraph-all-pages.json'), path.join(dir, 'proofgraph-all-pages.json'));
+  if (editGraph) {
+    fs.writeFileSync(path.join(dir, 'proofgraph-all-pages.json'), JSON.stringify(
+      editGraph(read('proofgraph-all-pages.json')), null, 2));
+  } else {
+    fs.copyFileSync(path.join(FIXTURE, 'proofgraph-all-pages.json'), path.join(dir, 'proofgraph-all-pages.json'));
+  }
   fs.writeFileSync(path.join(dir, 'report.json'), JSON.stringify(edit(read('report.json')), null, 2));
   fs.utimesSync(path.join(dir, 'report.json'), COMPLETED, COMPLETED);
   return dir;
 }
 
-async function exportFor(lane, edit) {
-  const source = reportDir(edit);
+async function exportFor(lane, edit, editGraph) {
+  const source = reportDir(edit, editGraph);
   const output = path.join(source, lane === DEFAULT_LANE ? 'out' : lane, 'export.json');
   const exported = await importCognium({
     source, fixtureRoot: ROOT, suite: read('suite.json'), output, conformisRevision: 'a'.repeat(40), lane,
@@ -163,7 +169,7 @@ test('the default lane refuses a report made with state exploration', async () =
 // ------------------------------------------------------------------ 2. each variant under its own name
 
 test('every variant is of the published lane, names itself and has its own bundle', () => {
-  assert.deepEqual(VARIANT_LANES, [EXPLORE, JOURNEYS]);
+  assert.deepEqual(VARIANT_LANES, [EXPLORE1, EXPLORE, JOURNEYS]);
   for (const name of VARIANT_LANES) {
     const lane = LANES[name];
     assert.equal(lane.variant_of, DEFAULT_LANE);
@@ -194,6 +200,34 @@ test('explore-2 has the default lane\'s pin, pages and subject, and a depth the 
   await assert.rejects(exportFor(EXPLORE, (report) => ({ ...report, explore: true })), /this one records true/);
 });
 
+test('explore-1 has the default lane\'s pin, pages and subject, and requires depth 1 in the report', async () => {
+  const lane = LANES[EXPLORE1];
+  assert.equal(lane.suite, DEFAULT_LANE);
+  assert.equal(lane.subject, LANES[DEFAULT_LANE].subject);
+  assert.equal(lane.explore, 1);
+  await assert.rejects(exportFor(EXPLORE1), /records state exploration depth 1; this one records none/);
+  await assert.rejects(exportFor(EXPLORE1, (report) => ({ ...report, explore: 2 })), /this one records 2/);
+});
+
+test('explore-1 folds state anchors onto their case page, while the default lane ignores them', async () => {
+  const addStateFinding = (graph) => ({
+    ...graph,
+    nodes: [...graph.nodes, {
+      obligation: 'wcag@2.2:2.1.1',
+      anchorSet: { type: 'product', content: 'keyboard/div_button.html#s:deadbeef' },
+      records: ['r7'],
+    }],
+    witnesses: { ...graph.witnesses, r7: { verdict: 'deviation', control: 'AX-99/2.1.1', failing: [1] } },
+  });
+  const { exported } = await exportFor(EXPLORE1, (report) => ({ ...report, explore: 1 }), addStateFinding);
+  const broken = exported.cases.find(({ id }) => id === 'keyboard-div_button');
+  assert.ok(broken.findings.some(({ rule }) => rule === 'AX-99/2.1.1'));
+
+  const plain = await exportFor(DEFAULT_LANE, undefined, addStateFinding);
+  assert.equal(plain.exported.cases.find(({ id }) => id === 'keyboard-div_button')
+    .findings.some(({ rule }) => rule === 'AX-99/2.1.1'), false);
+});
+
 test('explore-2 writes a labelled export and snapshot that differ from the default only where they say so', async () => {
   const { exported } = await exportFor(EXPLORE, (report) => ({ ...report, explore: 2 }));
   assert.equal(exported.suite, EXPLORE);
@@ -213,6 +247,15 @@ test('explore-2 writes a labelled export and snapshot that differ from the defau
   for (const key of ['corpus', 'coverage', 'cases']) assert.deepEqual(snapshot[key], reference[key], key);
   assert.deepEqual(Object.keys(snapshot), ['schema_version', 'generated', 'suite', 'lane',
     ...Object.keys(reference).filter((key) => !['schema_version', 'generated', 'suite'].includes(key))]);
+});
+
+test('explore-1 writes a separate labelled export and snapshot at depth 1', async () => {
+  const { exported } = await exportFor(EXPLORE1, (report) => ({ ...report, explore: 1 }));
+  assert.equal(exported.suite, EXPLORE1);
+  assert.equal(exported.lane.name, EXPLORE1);
+  assert.equal(exported.lane.variant_of, DEFAULT_LANE);
+  assert.deepEqual(exported.explore, { depth: 1, recorded_by: 'report.json `explore`' });
+  assert.match(exported.lane.publish.quote_as, /never as latest-browser-served/);
 });
 
 test('a variant export must be written under its lane name', async () => {
