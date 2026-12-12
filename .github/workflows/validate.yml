@@ -49,14 +49,25 @@ jobs:
           fetch-depth: 0
       - name: The checkout matches the tree
         run: |
-          # A missing or truncated tracked file fails here, as a checkout
-          # failure, rather than as the first corpus test that opens it.
-          dirty=$(git status --porcelain --untracked-files=no)
-          if [ -n "$dirty" ]; then
-            echo "the worktree does not match HEAD"
-            printf '%s\n' "$dirty" | head
-            exit 1
-          fi
+          # Checkout can leave a persisted skip-worktree hole in place and
+          # still report a clean status (issue #137). Write every tracked
+          # path, then fail if one is still absent.
+          git sparse-checkout disable 2>/dev/null || true
+          git ls-files -v | awk '
+            {
+              flag = substr($0, 1, 1)
+              if (flag == "S" || flag ~ /[a-z]/) print substr($0, 3)
+            }
+          ' | git update-index --no-skip-worktree --no-assume-unchanged --stdin || true
+          git reset --hard HEAD
+          missing=0
+          while IFS= read -r -d '' path; do
+            if [ ! -e "$path" ]; then
+              echo "missing tracked file: $path"
+              missing=1
+            fi
+          done < <(git ls-files -z)
+          exit "$missing"
       - name: Fetch every public head and tag for the privacy audit
         run: git fetch --force --prune --prune-tags --tags origin '+refs/heads/*:refs/remotes/origin/*'
       - name: Drop pull request refs left in the runner workspace
