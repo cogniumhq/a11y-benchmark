@@ -35,6 +35,15 @@ machine-readable manifest and schema versions are recorded with every release.
   [WCAG 2.2 Understanding keyboard (no exception)](https://www.w3.org/WAI/WCAG22/Understanding/keyboard-no-exception.html)
   and W3C ACT rule `0ssw9k`; `coverage.csv` had ACT failures and no local pair.
 
+- A **static** pair for WCAG **2.2.4** (Interruptions):
+  `static/notice_refresh_no_postpone.html` reloads a fictional Greyhook harbour
+  notice board on a sixty-second meta refresh with no way to postpone, suppress,
+  or consult the notices another way; `static/safe_notice_refresh_postpone.html`
+  keeps a control that postpones the refresh before it fires. Ground truth follows
+  [WCAG 2.2 Understanding interruptions](https://www.w3.org/WAI/WCAG22/Understanding/interruptions.html),
+  W3C ACT rule `bisz58` (Meta element has no refresh delay (no exception)) and WCAG
+  technique G110; `coverage.csv` had ACT failures and no local pair.
+
 - A **static** pair for WCAG **1.4.9** (Images of Text (No Exception)):
   `static/brand_wordmark_image_of_text.html` presents the fictional Harborlight
   Ferries operator wordmark as an image containing text;
