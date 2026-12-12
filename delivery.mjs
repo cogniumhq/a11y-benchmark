@@ -37,7 +37,7 @@ const page = (title, body, head = '') => `<!doctype html>
 <h1>${title}</h1>
 ${body}
 </main>
-<p><a href="../index.html">Back to the index</a></p>
+<footer><p><a href="../index.html">Back to the index</a></p></footer>
 </body>
 </html>`;
 

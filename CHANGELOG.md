@@ -5,6 +5,39 @@ machine-readable manifest and schema versions are recorded with every release.
 
 ## Unreleased
 
+### Changed (markup, not ground truth)
+
+- Every fixture's trailing **"Back to the index"** link is now wrapped in a
+  `<footer>`, so the corpus's own navigation chrome sits inside a landmark
+  instead of outside every landmark (#132). The 14 emission sites in the 13
+  generators that write it changed from
+  `<p><a href="../index.html">Back to the index</a></p>` to
+  `<footer><p><a href="../index.html">Back to the index</a></p></footer>`;
+  the 400 fixture pages are regenerated, not hand-edited.
+
+  `aaa` pair pages carry a second link of their own ("Back to the AAA index").
+  Both links go in **one** `<footer>`, not one each: two sibling `<footer>`
+  elements would be two unnamed `contentinfo` landmarks on every aaa pair page,
+  which is a different defect of the same family (axe `landmark-unique`). We
+  measured that on the way: wrapping each separately took
+  `AX-30/1.3.1-landmark-names` — a control that *does* carry WCAG 1.3.1 — from
+  0 to 26 aaa pages and 52 deviations, on both halves of all 13 aaa twin pairs.
+  With the single footer it stays at 0.
+
+  No `case_id`, `min_criteria`, `must_not_report`, expectation header or
+  manifest entry changes, so no `assertion_sha256` expires and no adjudication
+  record is invalidated. This is a change to page markup that was never the
+  subject of any case, not a change to an assertion.
+
+  Why: for any check that asks whether page content is contained by a landmark
+  — axe's `region` rule, Conformis's `AX-30/1.3.1-landmark-content` — this one
+  `<p>` *was* the measurement. It stood outside `<main>` on nearly every page,
+  identically on a defect page and on its corrected twin, so such a check
+  deviated on 367 of the 442 labelled pages and on both halves of every twin
+  pair. Measured over the same 442 pages at the same harness, the wrap takes
+  that reading to 8 of 442, and the eight that remain are real out-of-landmark
+  content. See cogniumhq/conformis#2011.
+
 ### Added
 
 - A separately labelled `latest-browser-served-explore-1` comparison variant
