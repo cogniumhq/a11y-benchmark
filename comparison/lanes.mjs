@@ -45,6 +45,18 @@ export const LANES = Object.freeze({
     subjects: 'one-site',
     subject: 'cognium/latest-browser-served-subject.yaml',
   }),
+  'latest-browser-served-explore-1': Object.freeze({
+    name: 'latest-browser-served-explore-1',
+    variant_of: DEFAULT_LANE,
+    label: 'Variant of latest-browser-served: Cognium Conformis with state exploration depth 1',
+    description: 'VARIANT of latest-browser-served, never quoted as that lane: the same corpus revision, the same 214 pages in the same order and the same subject declaration, scanned by Cognium Conformis with state exploration at depth 1 (`--explore`). Only Cognium Conformis is run: the direct tools have no such setting.',
+    change: 'scanner setting: state exploration depth 1 (`--explore`)',
+    suite: DEFAULT_LANE,
+    tools: Object.freeze(['cognium']),
+    explore: 1,
+    subjects: 'one-site',
+    subject: 'cognium/latest-browser-served-subject.yaml',
+  }),
   'latest-browser-served-explore-2': Object.freeze({
     name: 'latest-browser-served-explore-2',
     variant_of: DEFAULT_LANE,

@@ -5,7 +5,77 @@ machine-readable manifest and schema versions are recorded with every release.
 
 ## Unreleased
 
+### Changed (markup, not ground truth)
+
+- Every fixture's trailing **"Back to the index"** link is now wrapped in a
+  `<footer>`, so the corpus's own navigation chrome sits inside a landmark
+  instead of outside every landmark (#132). The 14 emission sites in the 13
+  generators that write it changed from
+  `<p><a href="../index.html">Back to the index</a></p>` to
+  `<footer><p><a href="../index.html">Back to the index</a></p></footer>`;
+  the 400 fixture pages are regenerated, not hand-edited.
+
+  `aaa` pair pages carry a second link of their own ("Back to the AAA index").
+  Both links go in **one** `<footer>`, not one each: two sibling `<footer>`
+  elements would be two unnamed `contentinfo` landmarks on every aaa pair page,
+  which is a different defect of the same family (axe `landmark-unique`). We
+  measured that on the way: wrapping each separately took
+  `AX-30/1.3.1-landmark-names` — a control that *does* carry WCAG 1.3.1 — from
+  0 to 26 aaa pages and 52 deviations, on both halves of all 13 aaa twin pairs.
+  With the single footer it stays at 0.
+
+  No `case_id`, `min_criteria`, `must_not_report`, expectation header or
+  manifest entry changes, so no `assertion_sha256` expires and no adjudication
+  record is invalidated. This is a change to page markup that was never the
+  subject of any case, not a change to an assertion.
+
+  Why: for any check that asks whether page content is contained by a landmark
+  — axe's `region` rule, Conformis's `AX-30/1.3.1-landmark-content` — this one
+  `<p>` *was* the measurement. It stood outside `<main>` on nearly every page,
+  identically on a defect page and on its corrected twin, so such a check
+  deviated on 367 of the 442 labelled pages and on both halves of every twin
+  pair. Measured over the same 442 pages at the same harness, the wrap takes
+  that reading to 8 of 442, and the eight that remain are real out-of-landmark
+  content. See cogniumhq/conformis#2011.
+
 ### Added
+
+- A separately labelled `latest-browser-served-explore-1` comparison variant
+  for depth-1 state exploration. Its importer requires the report to record
+  depth 1 and attributes `<case path>#s:<state hash>` findings to their case
+  page only in exploration lanes; the default published lane remains unchanged.
+
+- Three **pipeline-integrity** pairs for unreachable and partially reachable
+  sites: a refused connection, a refused TLS handshake and an entry page whose
+  linked page cannot be reached. Each case describes deterministic local
+  loopback fault injection; the corrected result identifies the site-level
+  problem and names pages that were not read. No external host is contacted.
+
+- A **static** pair for WCAG **1.4.6** (Contrast (Enhanced)):
+  `static/text_contrast_enhanced_below.html` uses #767676 normal-size text on
+  white (about 4.54:1), which clears 1.4.3 but misses the 7:1 enhanced threshold;
+  `static/safe_text_contrast_enhanced.html` uses #595959 on white (about 7:1).
+  Ground truth follows
+  [WCAG 2.2 Understanding contrast (enhanced)](https://www.w3.org/WAI/WCAG22/Understanding/contrast-enhanced.html)
+  and W3C ACT rules `afw4f7` and `09o5cg`; `coverage.csv` had ACT failures and
+  no local pair.
+
+- A **static** pair for WCAG **2.1.3** (Keyboard (No Exception)):
+  `static/scroll_region_no_keyboard_path.html` presents a berth timetable that
+  scrolls inside an overflow region with no keyboard path;
+  `static/safe_scroll_region_keyboard_path.html` presents the same timetable in
+  a labelled region reachable by keyboard. Ground truth follows
+  [WCAG 2.2 Understanding keyboard (no exception)](https://www.w3.org/WAI/WCAG22/Understanding/keyboard-no-exception.html)
+  and W3C ACT rule `0ssw9k`; `coverage.csv` had ACT failures and no local pair.
+
+- A **static** pair for WCAG **2.2.4** (Interruptions):
+  `static/notice_refresh_no_postpone.html` reloads a fictional Greyhook harbour
+  notice board on a sixty-second meta refresh with no way to postpone, suppress,
+  or consult the notices another way; `static/safe_notice_refresh_postpone.html`
+  keeps a control that postpones the refresh before it fires. Ground truth follows
+  [WCAG 2.2 Understanding interruptions](https://www.w3.org/WAI/WCAG22/Understanding/interruptions.html),
+  W3C ACT rule `bisz58` (Meta element has no refresh delay (no exception)) and WCAG
+  technique G110; `coverage.csv` had ACT failures and no local pair.
 
 - A **static** pair for WCAG **1.4.9** (Images of Text (No Exception)):
   `static/brand_wordmark_image_of_text.html` presents the fictional Harborlight

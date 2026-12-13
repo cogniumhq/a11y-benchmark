@@ -63,7 +63,7 @@ const page = (title, body, head = '') => `<!doctype html>
 </head>
 <body><main><h1>${title}</h1>
 ${body}
-</main><p><a href="../index.html">Back to the index</a></p></body></html>`;
+</main><footer><p><a href="../index.html">Back to the index</a></p></footer></body></html>`;
 
 // Gated player: the animation class is applied only on click and removed after 3s.
 // `honourReducedMotion: false` exists for exactly one page -- the broken

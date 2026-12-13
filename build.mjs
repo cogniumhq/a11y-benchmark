@@ -27,7 +27,7 @@ ${beforeMain ? `${beforeMain}\n` : ''}<main>
 <h1>${title}</h1>
 ${body}
 </main>
-<p><a href="../index.html">Back to the index</a></p>
+<footer><p><a href="../index.html">Back to the index</a></p></footer>
 </body>
 </html>`;
 
@@ -409,6 +409,20 @@ ${Array.from({ length: 12 }, (_, i) => `<p><button${i === 11 ? ' class="focus-ta
     body: `<p style="color:#333;background:#fff">Choose a departure time to continue.</p>`,
   },
   {
+    dir: 'static', file: 'text_contrast_enhanced_below.html', expect: 'flag',
+    sc: ['1.4.6'], manual: [],
+    title: 'Body text below enhanced contrast',
+    note: 'The same normal-size instruction text uses #767676 on white (about 4.54:1): it clears WCAG 1.4.3 but fails the 7:1 enhanced-contrast threshold in WCAG 2.2 SC 1.4.6. Observable from computed text and background colours; aligns with W3C Understanding SC 1.4.6 and ACT rules afw4f7 and 09o5cg. Expected instances: 1.',
+    body: `<p style="color:#767676;background:#fff">Choose a departure time to continue.</p>`,
+  },
+  {
+    dir: 'static', file: 'safe_text_contrast_enhanced.html', expect: 'clean',
+    sc: ['1.4.6'], manual: [],
+    title: 'Body text meeting enhanced contrast',
+    note: 'Negative control for text_contrast_enhanced_below.html. The same normal-size instruction text uses #595959 on white (about 7:1), meeting the WCAG 2.2 SC 1.4.6 enhanced-contrast threshold.',
+    body: `<p style="color:#595959;background:#fff">Choose a departure time to continue.</p>`,
+  },
+  {
     dir: 'static', file: 'brand_wordmark_image_of_text.html', expect: 'flag',
     sc: ['1.4.9'], manual: [],
     title: 'Brand wordmark rendered as an image',
@@ -695,6 +709,42 @@ for (var d = 1; d <= 7; d++) {
 <p><a href="https://example.com/training/orbit-module-two">Continue to module two</a></p>`,
   },
   {
+    dir: 'static', file: 'scroll_region_no_keyboard_path.html', expect: 'flag',
+    sc: ['2.1.3'], manual: [],
+    title: 'Timetable rows that scroll with no keyboard path',
+    note: '2.1.3. The berth timetable scrolls inside an overflow region that exposes no keyboard path, so keyboard-only readers cannot reach the off-screen rows. Aligns with W3C ACT rule 0ssw9k (scrollable element is keyboard accessible).',
+    body: `<p>Berth assignments for the fictional Harborlight Ferries evening sailings.</p>
+<div class="timetable-scroll" style="max-height:6rem;overflow-y:scroll;border:1px solid var(--line)">
+<table>
+<caption>Evening berth assignments</caption>
+<tr><th scope="col">Sailing</th><th scope="col">Berth</th></tr>
+<tr><td>Moonrise 18:05</td><td>B1</td></tr>
+<tr><td>Moonrise 19:10</td><td>B2</td></tr>
+<tr><td>Moonrise 20:15</td><td>B3</td></tr>
+<tr><td>Moonrise 21:20</td><td>B4</td></tr>
+<tr><td>Moonrise 22:25</td><td>B5</td></tr>
+</table>
+</div>`,
+  },
+  {
+    dir: 'static', file: 'safe_scroll_region_keyboard_path.html', expect: 'clean',
+    sc: ['2.1.3'], manual: [],
+    title: 'Timetable region reachable by keyboard',
+    note: 'Negative control for scroll_region_no_keyboard_path.html. The same timetable scrolls inside a labelled region with a keyboard path, so keyboard-only readers can reach every row.',
+    body: `<p>Berth assignments for the fictional Harborlight Ferries evening sailings.</p>
+<div class="timetable-scroll" tabindex="0" role="region" aria-label="Evening berth assignments" style="max-height:6rem;overflow-y:auto;border:1px solid var(--line)">
+<table>
+<caption>Evening berth assignments</caption>
+<tr><th scope="col">Sailing</th><th scope="col">Berth</th></tr>
+<tr><td>Moonrise 18:05</td><td>B1</td></tr>
+<tr><td>Moonrise 19:10</td><td>B2</td></tr>
+<tr><td>Moonrise 20:15</td><td>B3</td></tr>
+<tr><td>Moonrise 21:20</td><td>B4</td></tr>
+<tr><td>Moonrise 22:25</td><td>B5</td></tr>
+</table>
+</div>`,
+  },
+  {
     dir: 'static', file: 'single_key_shortcut.html', expect: 'flag',
     sc: ['2.1.4'], manual: [],
     title: 'A letter key opens a panel while notes can be typed',
@@ -767,6 +817,34 @@ document.addEventListener('keydown', function (ev) {
     note: 'Negative control for heading_image_of_text.html. The same headline is real text with CSS instead of an image.',
     body: `<p style="font-size:1.5rem;font-weight:700;color:#0b4f8a;margin:0 0 0.75rem">Ferry departures at 14:00</p>
 <p>Boarding begins thirty minutes before departure.</p>`,
+  },
+
+  {
+    dir: 'static', file: 'notice_refresh_no_postpone.html', expect: 'flag',
+    sc: ['2.2.4'], manual: [],
+    title: 'A harbour notice board that refreshes with no way to postpone it',
+    note: '2.2.4. The board reloads on a sixty-second meta refresh and offers no control to postpone, suppress, or consult the notices another way; a reader using the page is interrupted on the refresh schedule. Aligns with W3C ACT rule bisz58 (Meta element has no refresh delay (no exception)) and WCAG technique G110. Expected instances: 1.',
+    head: '<meta http-equiv="refresh" content="60;url=https://example.com/harbour/notices">',
+    body: `<p>Harbour notice board for the fictional port of Greyhook. All berth holders should read the notices below before requesting a berth.</p>
+<ul>
+<li>North pier dredging finishes Friday; expect wash near the fairway.</li>
+<li>Fuel barge hours move to 08:00 to 18:00 from next tide.</li>
+</ul>
+<p><a href="./safe_notice_refresh_postpone.html">The version that can be postponed</a></p>`,
+  },
+  {
+    dir: 'static', file: 'safe_notice_refresh_postpone.html', expect: 'clean',
+    sc: ['2.2.4'], manual: [],
+    title: 'The same notice board with a postpone control',
+    note: 'Negative control for notice_refresh_no_postpone.html. The same board keeps a control that postpones the refresh before it fires; a reader who needs more time is not interrupted on the refresh schedule.',
+    body: `<p>Harbour notice board for the fictional port of Greyhook. All berth holders should read the notices below before requesting a berth.</p>
+<ul>
+<li>North pier dredging finishes Friday; expect wash near the fairway.</li>
+<li>Fuel barge hours move to 08:00 to 18:00 from next tide.</li>
+</ul>
+<form action="./safe_notice_refresh_postpone.html" method="get">
+<button type="submit" name="refresh" value="later">Postpone the refresh</button>
+</form>`,
   },
 
   // Boundary pairs for shapes external reviews keep raising (boundary-shapes.mjs).
