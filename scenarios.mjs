@@ -25,7 +25,7 @@ const page = (title, body, head = '') => `<!doctype html>
 </head>
 <body><main><h1>${title}</h1>
 ${body}
-</main><p><a href="../index.html">Back to the index</a></p></body></html>`;
+</main><footer><p><a href="../index.html">Back to the index</a></p></footer></body></html>`;
 
 const flightList = `<style>#flights li { min-block-size: 5vh; }</style>
 <ul id="flights">${Array.from({ length: 24 }, (_, i) => `<li>BA${117 + i}</li>`).join('')}</ul>`;

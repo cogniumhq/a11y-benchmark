@@ -1,7 +1,7 @@
 {
   "description": "Ground truth for the a11y-benchmark fixture corpus. Each case names the WCAG success criteria a correct scanner should report (min_criteria) or, for a negative control, the criteria it must NOT report (expected-clean). Browser reference facts live in check/reference.json, never here.",
   "version": 1,
-  "generated": "2026-12-06",
+  "generated": "2026-12-12",
   "scoring": {
     "recall": "sum(criteria reported on tp cases) / sum(min_criteria) across mode=tp",
     "fp_rate": "a finding for a criterion listed in must_not_report on a mode=safe case is a false positive; other criteria require their own ground truth",
@@ -13,9 +13,9 @@
     }
   },
   "counts": {
-    "total": 173,
-    "tp": 76,
-    "safe": 97
+    "total": 179,
+    "tp": 79,
+    "safe": 100
   },
   "cases": [
     {
@@ -480,6 +480,28 @@
       "notes": "Negative control for text_low_contrast.html. Instruction text uses a contrast ratio above 4.5:1."
     },
     {
+      "id": "static-text_contrast_enhanced_below",
+      "mode": "tp",
+      "path": "static/text_contrast_enhanced_below.html",
+      "min_criteria": {
+        "1.4.6": 1
+      },
+      "must_not_report": [],
+      "derived_from_manual_rows": [],
+      "notes": "The same normal-size instruction text uses #767676 on white (about 4.54:1): it clears WCAG 1.4.3 but fails the 7:1 enhanced-contrast threshold in WCAG 2.2 SC 1.4.6. Observable from computed text and background colours; aligns with W3C Understanding SC 1.4.6 and ACT rules afw4f7 and 09o5cg. Expected instances: 1."
+    },
+    {
+      "id": "static-safe_text_contrast_enhanced",
+      "mode": "safe",
+      "path": "static/safe_text_contrast_enhanced.html",
+      "min_criteria": {},
+      "must_not_report": [
+        "1.4.6"
+      ],
+      "derived_from_manual_rows": [],
+      "notes": "Negative control for text_contrast_enhanced_below.html. The same normal-size instruction text uses #595959 on white (about 7:1), meeting the WCAG 2.2 SC 1.4.6 enhanced-contrast threshold."
+    },
+    {
       "id": "static-brand_wordmark_image_of_text",
       "mode": "tp",
       "path": "static/brand_wordmark_image_of_text.html",
@@ -834,6 +856,28 @@
       "notes": "Negative control for timed_module_redirect.html. The next module is reached only through an explicit control; there is no timed redirect."
     },
     {
+      "id": "static-scroll_region_no_keyboard_path",
+      "mode": "tp",
+      "path": "static/scroll_region_no_keyboard_path.html",
+      "min_criteria": {
+        "2.1.3": 1
+      },
+      "must_not_report": [],
+      "derived_from_manual_rows": [],
+      "notes": "2.1.3. The berth timetable scrolls inside an overflow region that exposes no keyboard path, so keyboard-only readers cannot reach the off-screen rows. Aligns with W3C ACT rule 0ssw9k (scrollable element is keyboard accessible)."
+    },
+    {
+      "id": "static-safe_scroll_region_keyboard_path",
+      "mode": "safe",
+      "path": "static/safe_scroll_region_keyboard_path.html",
+      "min_criteria": {},
+      "must_not_report": [
+        "2.1.3"
+      ],
+      "derived_from_manual_rows": [],
+      "notes": "Negative control for scroll_region_no_keyboard_path.html. The same timetable scrolls inside a labelled region with a keyboard path, so keyboard-only readers can reach every row."
+    },
+    {
       "id": "static-single_key_shortcut",
       "mode": "tp",
       "path": "static/single_key_shortcut.html",
@@ -898,6 +942,28 @@
       ],
       "derived_from_manual_rows": [],
       "notes": "Negative control for heading_image_of_text.html. The same headline is real text with CSS instead of an image."
+    },
+    {
+      "id": "static-notice_refresh_no_postpone",
+      "mode": "tp",
+      "path": "static/notice_refresh_no_postpone.html",
+      "min_criteria": {
+        "2.2.4": 1
+      },
+      "must_not_report": [],
+      "derived_from_manual_rows": [],
+      "notes": "2.2.4. The board reloads on a sixty-second meta refresh and offers no control to postpone, suppress, or consult the notices another way; a reader using the page is interrupted on the refresh schedule. Aligns with W3C ACT rule bisz58 (Meta element has no refresh delay (no exception)) and WCAG technique G110. Expected instances: 1."
+    },
+    {
+      "id": "static-safe_notice_refresh_postpone",
+      "mode": "safe",
+      "path": "static/safe_notice_refresh_postpone.html",
+      "min_criteria": {},
+      "must_not_report": [
+        "2.2.4"
+      ],
+      "derived_from_manual_rows": [],
+      "notes": "Negative control for notice_refresh_no_postpone.html. The same board keeps a control that postpones the refresh before it fires; a reader who needs more time is not interrupted on the refresh schedule."
     },
     {
       "id": "static-text_contrast_just_below_aa",

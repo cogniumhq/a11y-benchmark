@@ -111,7 +111,7 @@ bundle had a score reads as a lost detection. A second timeout is still an error
 
 ## Lane variants
 
-Two **variants** of this lane change one thing on the Cognium Conformis side
+Three **variants** of this lane change one thing on the Cognium Conformis side
 and keep everything else: the corpus revision, the pins, the scoring rule. A
 variant is published apart, under its own lane name and bundle path
 (`results/<date>-v0.1.0-<variant>`), labelled as a variant, and **never quoted
@@ -123,10 +123,20 @@ are defined in [`lanes.mjs`](lanes.mjs) (`node comparison/lanes.mjs list`).
 | Lane | What changes | Pages | Subject |
 |---|---|---|---|
 | `latest-browser-served` | nothing: the published lane | 214 | `cognium/latest-browser-served-subject.yaml` |
+| `latest-browser-served-explore-1` | state exploration depth 1 (`--explore`) | the same 214, same order | the same subject |
 | `latest-browser-served-explore-2` | state exploration depth 2 (`--explore=2`) | the same 214, same order | the same subject |
 | `latest-browser-served-journey-pages` | each journey case is its own subject over its declared `steps` pages | the lane's 18 journey cases | `cognium/journey-pages/<case id>.yaml`, one per case |
 
 ```sh
+# explore-1: the same subject, scanned at depth 1
+npm run a11y:site -- --subject <this repo>/comparison/cognium/latest-browser-served-subject.yaml \
+  --live --explore --out out/latest-browser-served-explore-1/report                 # inside cogniumhq/conformis
+node comparison/import-cognium.mjs --lane latest-browser-served-explore-1 \
+  --source out/latest-browser-served-explore-1/report --fixture-root <corpus> \
+  --out out/latest-browser-served-explore-1/cognium-export.json --conformis-revision <commit>
+node comparison/run.mjs --lane latest-browser-served-explore-1 --fixture-root <corpus> --out out \
+  --tools cognium --cognium-export out/latest-browser-served-explore-1/cognium-export.json
+
 # explore-2: the same subject, scanned at depth 2
 npm run a11y:site -- --subject <this repo>/comparison/cognium/latest-browser-served-subject.yaml \
   --live --explore=2 --out out/latest-browser-served-explore-2/report          # inside cogniumhq/conformis
@@ -163,11 +173,13 @@ What keeps them apart:
 - [`check/comparable-lane.mjs`](../check/comparable-lane.mjs) refuses rows of a
   variant when it scores this lane.
 
-**explore-2.** The importer requires the report itself to record
-`explore: 2`; the operator's word is not enough. A live run whose inventory
-probe may not click on the subject's host ignores `--explore` and would pass a
-depth-0 run off as the variant. The default lane refuses a report that records
-any state exploration.
+**Exploration variants.** Each importer requires the report itself to record
+the lane's exact depth (`explore: 1` or `explore: 2`); the operator's word is
+not enough. A live run whose inventory probe may not click on the subject's
+host ignores `--explore` and would pass a depth-0 run off as a variant. In an
+exploration lane, an anchor of `<case path>#s:<state hash>` is attributed to its
+case page. The default lane keeps exact page matching and refuses a report that
+records any state exploration.
 
 **journey pages.** The subjects are generated from the pinned corpus's
 `journeys.json` (`node comparison/lanes.mjs write-journey-subjects
