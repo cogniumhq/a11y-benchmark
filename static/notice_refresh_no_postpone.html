@@ -1,0 +1,27 @@
+<!--
+  A harbour notice board that refreshes with no way to postpone it
+  WCAG: 2.2.4
+  Expectation: a control SHOULD report this
+  2.2.4. The board reloads on a sixty-second meta refresh and offers no control to postpone, suppress, or consult the notices another way; a reader using the page is interrupted on the refresh schedule. Aligns with W3C ACT rule bisz58 (Meta element has no refresh delay (no exception)) and WCAG technique G110. Expected instances: 1.
+-->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A harbour notice board that refreshes with no way to postpone it</title>
+<link rel="stylesheet" href="../fixture.css"><meta http-equiv="refresh" content="60;url=https://example.com/harbour/notices">
+</head>
+<body>
+<main>
+<h1>A harbour notice board that refreshes with no way to postpone it</h1>
+<p>Harbour notice board for the fictional port of Greyhook. All berth holders should read the notices below before requesting a berth.</p>
+<ul>
+<li>North pier dredging finishes Friday; expect wash near the fairway.</li>
+<li>Fuel barge hours move to 08:00 to 18:00 from next tide.</li>
+</ul>
+<p><a href="./safe_notice_refresh_postpone.html">The version that can be postponed</a></p>
+</main>
+<p><a href="../index.html">Back to the index</a></p>
+</body>
+</html>

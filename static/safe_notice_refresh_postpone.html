@@ -1,0 +1,29 @@
+<!--
+  The same notice board with a postpone control
+  WCAG: 2.2.4
+  Expectation: NO control should report this (negative control)
+  Negative control for notice_refresh_no_postpone.html. The same board keeps a control that postpones the refresh before it fires; a reader who needs more time is not interrupted on the refresh schedule.
+-->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The same notice board with a postpone control</title>
+<link rel="stylesheet" href="../fixture.css">
+</head>
+<body>
+<main>
+<h1>The same notice board with a postpone control</h1>
+<p>Harbour notice board for the fictional port of Greyhook. All berth holders should read the notices below before requesting a berth.</p>
+<ul>
+<li>North pier dredging finishes Friday; expect wash near the fairway.</li>
+<li>Fuel barge hours move to 08:00 to 18:00 from next tide.</li>
+</ul>
+<form action="./safe_notice_refresh_postpone.html" method="get">
+<button type="submit" name="refresh" value="later">Postpone the refresh</button>
+</form>
+</main>
+<p><a href="../index.html">Back to the index</a></p>
+</body>
+</html>

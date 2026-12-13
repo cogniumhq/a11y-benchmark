@@ -26,15 +26,48 @@ jobs:
            github.event.pull_request.head.repo.full_name != github.repository)
           && 'ubuntu-latest' || fromJSON('["self-hosted","grace"]') }}
     steps:
-      # A previous job on this runner can leave core.sparseCheckout set. Checkout
-      # then omits tracked files, and the corpus contract dies on the first one
-      # it opens (run 43271107815: native/docx/safe_structured.docx was missing).
+      # A previous job on this runner can leave core.sparseCheckout set, or
+      # skip-worktree / assume-unchanged on the persisted index. A --force
+      # checkout honours those bits and writes every other path, so one tracked
+      # file is simply absent (run 43271107815 and issue #137:
+      # native/docx/safe_structured.docx).
       - name: Clear a sparse checkout left on this runner
-        run: if [ -f .git/config ]; then git config --file .git/config --unset-all core.sparseCheckout || true; fi
+        run: |
+          if [ -f .git/config ]; then
+            git config --file .git/config --unset-all core.sparseCheckout || true
+            git sparse-checkout disable 2>/dev/null || true
+            git ls-files -v | awk '
+              {
+                flag = substr($0, 1, 1)
+                if (flag == "S" || flag ~ /[a-z]/) print substr($0, 3)
+              }
+            ' | git update-index --no-skip-worktree --no-assume-unchanged --stdin || true
+          fi
 
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+      - name: The checkout matches the tree
+        run: |
+          # Checkout can leave a persisted skip-worktree hole in place and
+          # still report a clean status (issue #137). Write every tracked
+          # path, then fail if one is still absent.
+          git sparse-checkout disable 2>/dev/null || true
+          git ls-files -v | awk '
+            {
+              flag = substr($0, 1, 1)
+              if (flag == "S" || flag ~ /[a-z]/) print substr($0, 3)
+            }
+          ' | git update-index --no-skip-worktree --no-assume-unchanged --stdin || true
+          git reset --hard HEAD
+          missing=0
+          while IFS= read -r -d '' path; do
+            if [ ! -e "$path" ]; then
+              echo "missing tracked file: $path"
+              missing=1
+            fi
+          done < <(git ls-files -z)
+          exit "$missing"
       - name: Fetch every public head and tag for the privacy audit
         run: git fetch --force --prune --prune-tags --tags origin '+refs/heads/*:refs/remotes/origin/*'
       - name: Drop pull request refs left in the runner workspace

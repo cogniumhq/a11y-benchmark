@@ -2,9 +2,9 @@
 //
 //   node import-cognium.mjs --source <report dir> --fixture-root <corpus checkout> \
 //        --out <export.json> [--suite latest-browser-served] [--conformis-revision <sha>]
-//        [--lane latest-browser-served-explore-2]
+//        [--lane latest-browser-served-explore-1 | latest-browser-served-explore-2]
 //
-// `--lane latest-browser-served-explore-2` imports a report of the explore-2 VARIANT
+// `--lane latest-browser-served-explore-1|2` imports a report of that exploration VARIANT
 // (lanes.mjs): the same subject scanned with `--explore=2`. The report must record
 // that depth itself (`explore: 2`); an operator's word is not enough, because a live
 // run whose probe may not click ignores `--explore` and would pass a depth-0 run off
@@ -85,7 +85,7 @@ export async function importCognium({ source, fixtureRoot, suite, output, confor
   // The A/AA view is `nodes` + `witnesses`. AAA candidates the subject did not adopt are
   // written by the site scan to a separate `beyondClaim` block (conformis `graphDocument`);
   // they are read on their own below and never enter these rows or their counts.
-  const nodesByPage = wcagNodesByPage(graph.nodes);
+  const nodesByPage = wcagNodesByPage(graph.nodes, { foldStateAnchors: Boolean(laneDef.explore) });
   const normalizedCases = cases.map((testCase) => {
     const nodes = nodesByPage.get(testCase.path) || [];
     assert.ok(nodes.length, `Cognium proofgraph has no WCAG nodes for declared page ${testCase.path}`);
@@ -151,11 +151,14 @@ export async function importCognium({ source, fixtureRoot, suite, output, confor
   return exported;
 }
 
-function wcagNodesByPage(graphNodes) {
+function wcagNodesByPage(graphNodes, { foldStateAnchors = false } = {}) {
   const nodesByPage = new Map();
   for (const node of graphNodes || []) {
     const criterion = /^wcag@2\.2:(\d+\.\d+\.\d+)$/.exec(String(node.obligation || ''))?.[1];
-    const page = node.anchorSet?.type === 'product' ? node.anchorSet.content : null;
+    const anchoredPage = node.anchorSet?.type === 'product' ? node.anchorSet.content : null;
+    const page = foldStateAnchors && anchoredPage
+      ? anchoredPage.replace(/#s:[^/?#]+$/, '')
+      : anchoredPage;
     if (!criterion || !page || page === 'site') continue;
     const nodes = nodesByPage.get(page) || [];
     nodes.push({ ...node, criterion });

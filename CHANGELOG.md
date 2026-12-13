@@ -40,6 +40,43 @@ machine-readable manifest and schema versions are recorded with every release.
 
 ### Added
 
+- A separately labelled `latest-browser-served-explore-1` comparison variant
+  for depth-1 state exploration. Its importer requires the report to record
+  depth 1 and attributes `<case path>#s:<state hash>` findings to their case
+  page only in exploration lanes; the default published lane remains unchanged.
+
+- Three **pipeline-integrity** pairs for unreachable and partially reachable
+  sites: a refused connection, a refused TLS handshake and an entry page whose
+  linked page cannot be reached. Each case describes deterministic local
+  loopback fault injection; the corrected result identifies the site-level
+  problem and names pages that were not read. No external host is contacted.
+
+- A **static** pair for WCAG **1.4.6** (Contrast (Enhanced)):
+  `static/text_contrast_enhanced_below.html` uses #767676 normal-size text on
+  white (about 4.54:1), which clears 1.4.3 but misses the 7:1 enhanced threshold;
+  `static/safe_text_contrast_enhanced.html` uses #595959 on white (about 7:1).
+  Ground truth follows
+  [WCAG 2.2 Understanding contrast (enhanced)](https://www.w3.org/WAI/WCAG22/Understanding/contrast-enhanced.html)
+  and W3C ACT rules `afw4f7` and `09o5cg`; `coverage.csv` had ACT failures and
+  no local pair.
+
+- A **static** pair for WCAG **2.1.3** (Keyboard (No Exception)):
+  `static/scroll_region_no_keyboard_path.html` presents a berth timetable that
+  scrolls inside an overflow region with no keyboard path;
+  `static/safe_scroll_region_keyboard_path.html` presents the same timetable in
+  a labelled region reachable by keyboard. Ground truth follows
+  [WCAG 2.2 Understanding keyboard (no exception)](https://www.w3.org/WAI/WCAG22/Understanding/keyboard-no-exception.html)
+  and W3C ACT rule `0ssw9k`; `coverage.csv` had ACT failures and no local pair.
+
+- A **static** pair for WCAG **2.2.4** (Interruptions):
+  `static/notice_refresh_no_postpone.html` reloads a fictional Greyhook harbour
+  notice board on a sixty-second meta refresh with no way to postpone, suppress,
+  or consult the notices another way; `static/safe_notice_refresh_postpone.html`
+  keeps a control that postpones the refresh before it fires. Ground truth follows
+  [WCAG 2.2 Understanding interruptions](https://www.w3.org/WAI/WCAG22/Understanding/interruptions.html),
+  W3C ACT rule `bisz58` (Meta element has no refresh delay (no exception)) and WCAG
+  technique G110; `coverage.csv` had ACT failures and no local pair.
+
 - A **static** pair for WCAG **1.4.9** (Images of Text (No Exception)):
   `static/brand_wordmark_image_of_text.html` presents the fictional Harborlight
   Ferries operator wordmark as an image containing text;
