@@ -456,7 +456,7 @@ scan can report every page as fine while the task is unusable.</p>
 <ul>${JOURNEYS.map((j) => `<li><strong>${j.label}</strong> — ${j.sc.join(', ')}<br>
   <a href="${j.id}/broken/index.html">broken</a> ·
   <a href="${j.id}/correct/index.html">correct</a></li>`).join('\n')}</ul>
-</main><p><a href="../index.html">Back to the index</a></p></body></html>`);
+</main><footer><p><a href="../index.html">Back to the index</a></p></footer></body></html>`);
 
 fs.writeFileSync(path.join(ROOT, 'journeys.json'), JSON.stringify({
   description: 'Multi-page task fixtures. Carries criteria that cannot be expressed on a '
