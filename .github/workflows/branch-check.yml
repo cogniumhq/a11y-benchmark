@@ -1,0 +1,84 @@
+# Adopted from techspec skills/git-branching/ci/branch-check.yml (git-branching 0.4.11), techspec
+# main 461f813f, 14 Dec 2026. scripts/branch-check.sh is the vendored copy of skills/git-branching/check.sh
+# at the same commit; refresh both by PR.
+#
+# Local changes from the template: this repository is PUBLIC, so runs-on keeps the fork guard of
+# validate.yml: a PR from a fork runs on a GitHub-hosted runner, never on the self-hosted grace
+# runner (it hosts other repositories' runners and services). Same-repository branches run on grace.
+# BASE is master: this repository's default branch.
+#
+# branch-check — template from techspec skills/git-branching/ (the git-branching skill).
+#
+# Adopt it in a repository (one PR, by that repository's track):
+#   1. Copy this file to .github/workflows/branch-check.yml.
+#   2. Copy techspec skills/git-branching/check.sh to scripts/branch-check.sh (chmod +x). It is a
+#      vendored copy: when the skill's check.sh changes, the control tower lists the repositories
+#      to refresh, and each refresh is a PR in that repository.
+#   3. Release tags only: set the repository variable RELEASE_ACTORS (Settings, Secrets and
+#      variables, Actions, Variables) to the GitHub logins allowed to push <track>-v<ver>,
+#      comma-separated, no spaces. The control tower track sets it; it is not a secret.
+#   4. It needs a self-hosted runner: GitHub-hosted runners are unavailable to this org, so
+#      runs-on stays [self-hosted, grace] (or the repository's own self-hosted label); never
+#      ubuntu-latest.
+#   5. (0.4.9) BASE below is the repository's base branch: main, or master on a fork that keeps
+#      upstream's name. The PR check passes it to check.sh as BRANCH_CHECK_BASE.
+#
+# What it checks: a PR's head branch name and its target (BASE, or hotfix/* to release/*), and
+# every pushed tag (<track>-v<ver>-rc.N anyone; <track>-v<ver> only an actor in RELEASE_ACTORS;
+# github.actor and github.triggering_actor must both be listed, so a re-run by someone else
+# cannot turn a red tag check green).
+# It downloads nothing at run time beyond the repository's own checkout, needs no
+# secret and has read-only permissions. A tag check runs after the push, so a failure is a red
+# signal for the control tower to delete the tag, not a block; making it a block waits on
+# GitHub rules for private repositories (decision N22).
+name: branch-check
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, edited]
+  push:
+    tags: ["**"]
+
+permissions:
+  contents: read
+
+env:
+  BASE: master                 # the base branch (0.4.9): main, or master on a fork that keeps upstream's name
+  # Extra role names this repository accepts as <role>/<slug> (check.sh BRANCH_CHECK_ROLES, SKILL.md
+  # §2), e.g. the repository's own track name when it is not one of the eight. Optional.
+  # BRANCH_CHECK_ROLES: "devpage"
+
+jobs:
+  branch-check:
+    runs-on: >-
+      ${{ (github.event_name == 'pull_request' &&
+           github.event.pull_request.head.repo.full_name != github.repository)
+          && 'ubuntu-latest' || fromJSON('["self-hosted","grace"]') }}
+    timeout-minutes: 2
+    steps:
+      # A plain depth-1 checkout, not a sparse one. A non-cone sparse checkout of the one script
+      # writes core.sparseCheckout=true into the workspace's .git/config; a persistent self-hosted
+      # runner keeps that workspace, so every later job on it checks out only that one file
+      # (conformis#582: npm ci found no lockfile).
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Check the PR branch and its target
+        if: github.event_name == 'pull_request'
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+          BASE_REF: ${{ github.base_ref }}
+        run: BRANCH_CHECK_BASE="$BASE" bash scripts/branch-check.sh --base "refs/heads/$BASE_REF" "refs/heads/$HEAD_REF"
+      - name: Check the pushed tag
+        if: github.event_name == 'push'
+        env:
+          REF: ${{ github.ref }}
+          ACTOR: ${{ github.actor }}
+          TRIGGERING_ACTOR: ${{ github.triggering_actor }}
+          RELEASE_ACTORS: ${{ vars.RELEASE_ACTORS }}
+        run: |
+          set -euo pipefail
+          allowed=0
+          bash scripts/branch-check.sh --release-actor 2>/dev/null && allowed=1
+          RELEASE_ACTOR_ALLOWED=$allowed bash scripts/branch-check.sh "$REF"
