@@ -5,6 +5,17 @@ machine-readable manifest and schema versions are recorded with every release.
 
 ## Unreleased
 
+### Corrected ground truth
+
+- Remove five WCAG 3.3.1 assertions from the service-error, offline,
+  permission-denied, asynchronous promo-code, and sign-in pairs (#131).
+  The fixtures exercise service failures, a successful validation, and
+  authentication barriers. WCAG 3.3.1 applies when an input error is
+  automatically detected. The signup journey still tests a rejected
+  submission with an error message that fails to identify the input.
+  Comparisons should pin the corpus revision: this correction removes five
+  automated assertions and five corresponding corrected-control assertions.
+
 ### Changed (markup, not ground truth)
 
 - Every fixture's trailing **"Back to the index"** link is now wrapped in a

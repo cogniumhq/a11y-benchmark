@@ -6,7 +6,7 @@
     "id": "cogniumhq/a11y-benchmark",
     "default_branch": "master"
   },
-  "generated": "2026-12-12",
+  "generated": "2026-12-16",
   "counts": {
     "families": 16,
     "cases": 443
@@ -41,13 +41,13 @@
       "id": "journeys",
       "file": "journeys.json",
       "case_count": 18,
-      "content_sha256": "sha256:ca681b3539922a1b76406d04a7d0be7e7dcd111388bf01ad95c27998a004837b"
+      "content_sha256": "sha256:f504e3a442b04496f01dac031acd5bbdb746d213b4e511af1ba51521752fd3cc"
     },
     {
       "id": "scenarios",
       "file": "scenarios.json",
       "case_count": 44,
-      "content_sha256": "sha256:806717cd5b067864ab7447e257024ec55fe3e73d5222d0abb076b6fd6928c20a"
+      "content_sha256": "sha256:937120e9d0caa06d60bbf57daf8d5019040d5797a394e7c97e95fd53414bcd53"
     },
     {
       "id": "media",
@@ -71,7 +71,7 @@
       "id": "ui-states",
       "file": "ui-states.json",
       "case_count": 20,
-      "content_sha256": "sha256:80ce61f0fd4f6ca3f741a41b0beaebf155735ec701731a4a1e8b2af3cad15803"
+      "content_sha256": "sha256:1c080473f2e0315db2d31cfe646fd3ccdeb147fdc48abcf4bf74733bf5955b35"
     },
     {
       "id": "surfaces",

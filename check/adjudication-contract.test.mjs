@@ -228,15 +228,17 @@ test('a stale undeclared review is not counted as reviewed', () => {
   }
 });
 
-test('the three dragging reviews stay expired after migration', () => {
-  // scenario-dragging_required lost 2.5.1 from its ground truth when #54 gave
-  // its handles real listeners, so reviews made against the old pair must not
-  // be revalidated by the move to assertion digests. They are pinned at the
-  // ground truth the reviewer actually saw.
+test('reviews pinned before the dragging and offline ground-truth corrections stay expired', () => {
+  // The historical dragging reviews predate #54. The offline contrast
+  // reviews predate the removal of its unrelated input-error assertion.
   const { stale } = partitionUndeclared(adjudication, corpus);
-  const ids = new Set(stale.map((row) => row.case_id));
-  assert.deepEqual([...ids], ['scenario-dragging_required']);
-  assert.equal(stale.length, 3);
+  assert.deepEqual(stale.map((row) => row.case_id).sort(), [
+    'scenario-dragging_required',
+    'scenario-dragging_required',
+    'scenario-dragging_required',
+    'state-offline',
+    'state-offline',
+  ]);
 });
 
 test('every live record pins the digest its case computes today', () => {
@@ -248,7 +250,10 @@ test('every live record pins the digest its case computes today', () => {
     // Either it matches today (live) or it is one of the records deliberately
     // pinned at older ground truth so that it reads as stale.
     if (row.assertion_sha256 !== live) {
-      assert.equal(row.case_id, 'scenario-dragging_required');
+      assert.ok(
+        ['scenario-dragging_required', 'state-offline'].includes(row.case_id),
+        `${row.case_id} unexpectedly has a stale review`,
+      );
     }
   }
 });

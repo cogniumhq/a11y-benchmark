@@ -102,7 +102,7 @@ and a letter from A to F.</p>
 <script>document.getElementById('done').focus();</script>`,
   },
   {
-    id: 'error', sc: ['3.3.1', '2.4.3'],
+    id: 'error', sc: ['2.4.3'],
     brokenNote: 'A page-level failure rendered as a styled box. Not a landmark, not announced, '
       + 'focus left wherever it was, and no route to recovery.',
     broken: `<div style="border:2px solid #b00;padding:1rem">Something went wrong.</div>`,
@@ -115,7 +115,7 @@ and a letter from A to F.</p>
 <script>document.getElementById('e').focus();</script>`,
   },
   {
-    id: 'offline', sc: ['4.1.3', '3.3.1'],
+    id: 'offline', sc: ['4.1.3'],
     brokenNote: 'Connectivity dropped and the UI greyed itself out. The disabled appearance is '
       + 'purely visual — the controls are not actually disabled and nothing was announced.',
     broken: `<form style="opacity:.4">${FIELD()}<button type="button">Continue</button></form>
@@ -127,7 +127,7 @@ the connection returns.</p>
 <form>${FIELD('disabled')}<button type="button" disabled>Continue</button></form>`,
   },
   {
-    id: 'permission-denied', sc: ['3.3.1', '1.3.1'],
+    id: 'permission-denied', sc: ['1.3.1'],
     brokenNote: 'Access refused with a bare code and no explanation of what is needed or who '
       + 'to ask. Hostile to everyone, and impossible to act on.',
     broken: `<div><p>403</p></div>`,
