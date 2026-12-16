@@ -1146,8 +1146,8 @@
     "act_failed": 0,
     "act_passed": 0,
     "act_inapplicable": 0,
-    "local_tp": "journeys/booking/broken/index.html journeys/consistent-help/broken/index.html journeys/checkout/broken/index.html",
-    "local_safe": "journeys/booking/correct/index.html journeys/consistent-help/correct/index.html journeys/checkout/correct/index.html",
+    "local_tp": "journeys/booking/broken/index.html journeys/consistent-help/broken/index.html",
+    "local_safe": "journeys/booking/correct/index.html journeys/consistent-help/correct/index.html",
     "guided": "",
     "ground_truth": "local only"
   },

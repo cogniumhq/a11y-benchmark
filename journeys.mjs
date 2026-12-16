@@ -16,12 +16,12 @@ import path from 'node:path';
 const ROOT = path.dirname(new URL(import.meta.url).pathname);
 const DIR = path.join(ROOT, 'journeys');
 
-// Navigation block. `variant` lets the broken journey reorder it between steps,
-// which is exactly what 3.2.3 prohibits.
-const nav = (current, { reorder = false, renameHelp = false, helpLast = false } = {}) => {
+// The same navigation recurs on each step. Overrides model either a
+// changed order or a changed label for a link to the same destination.
+const nav = (current, { reorder = false, renameHelp = false, helpLast = false, detailsLabel = 'Details' } = {}) => {
   let items = [
     ['index.html', 'Home'], ['step1.html', 'Search'],
-    ['step2.html', 'Details'], ['step3.html', 'Review'],
+    ['step2.html', detailsLabel], ['step3.html', 'Review'],
   ];
   if (reorder) items = [items[2], items[0], items[3], items[1]];
   const help = renameHelp ? 'Support' : 'Help';
@@ -249,18 +249,19 @@ const JOURNEYS = [
     journey: 'navigate',
     // NOT 2.4.1. Every step here carries a <nav> landmark, and a landmark is itself a
     // recognised bypass mechanism (ARIA11), so the control passing is correct. The
-    // defects this journey actually carries are 2.4.5 (one route only) and 3.2.4 (the
-    // same destination labelled three different ways).
+    // journey covers 2.4.5 (one route only) and 3.2.4 (the same link in the
+    // recurring Steps navigation is labelled differently on one page).
     sc: ['2.4.5', '3.2.4'],
     defect: 'Only one route to any page — no search, no sitemap, no breadcrumb — and the same '
-      + 'destination is labelled differently in different places. No skip link, so every page '
+      + 'Details link is labelled Payment on the Search page in the recurring Steps navigation. '
+      + 'No skip link, so every page '
       + 'starts with the full navigation.',
     fixed: 'Multiple ways to reach a page, consistent labelling for the same destination, and '
       + 'a skip link.',
     steps: {
       broken: [
         ['index.html', 'Start', nav('index.html'), `<p><a href="step1.html">Flights</a></p>`],
-        ['step1.html', 'Search', nav('step1.html'), `<p><a href="step2.html">Air travel</a></p>`],
+        ['step1.html', 'Search', nav('step1.html', { detailsLabel: 'Payment' }), `<p><a href="step2.html">Air travel</a></p>`],
         ['step2.html', 'Details', nav('step2.html'), `<p><a href="step1.html">Journeys</a></p>`],
         ['help.html', 'Help', nav('help.html'), `<p>Contact support.</p>`],
       ],
@@ -330,7 +331,7 @@ const JOURNEYS = [
     id: 'checkout',
     label: 'Checkout',
     journey: 'commerce',
-    sc: ['3.3.4', '3.3.7', '2.4.5', '3.2.3'],
+    sc: ['3.3.4', '3.3.7', '2.4.5'],
     defect: 'No order summary before payment, the delivery address is re-typed despite being '
       + 'on the account, and the only route back to the basket is the browser Back button.',
     fixed: 'Summary before payment, saved address offered, and in-page routes between steps.',

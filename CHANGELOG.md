@@ -5,6 +5,15 @@ machine-readable manifest and schema versions are recorded with every release.
 
 ## Unreleased
 
+### Corrected journey evidence
+
+- Remove the WCAG 3.2.3 checkout assertion. Every step in the checkout
+  journey presents the repeated navigation in the same order (#138).
+- Make the WCAG 3.2.4 navigate defect observable in the recurring Steps
+  navigation. The same destination is labelled “Payment” on one broken
+  step and “Details” elsewhere. Pin the corpus revision when comparing
+  results across this change.
+
 ### Changed (markup, not ground truth)
 
 - Every fixture's trailing **"Back to the index"** link is now wrapped in a
