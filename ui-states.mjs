@@ -38,6 +38,23 @@ ${body}
 const FIELD = (extra = '') => `<label for="seat">Seat preference</label>
 <input id="seat" name="seat" ${extra}>`;
 
+const errorRecovery = (focusId) => `<form>${FIELD('value="14A"')}
+<button id="save-seat" type="button">Save seat choice</button></form>
+<section id="booking-error" aria-labelledby="error-heading" hidden>
+  <h2 id="error-heading" tabindex="-1">We could not save your seat</h2>
+  <p>The booking service did not respond. Your card has not been charged.</p>
+  <p><a id="error-retry" href="#retry-info">Try again</a> or
+  <a id="error-support" href="#support-info">contact support</a>.</p>
+  <p id="retry-info">You can submit the same seat choice again.</p>
+  <p id="support-info">Give support your flight number and seat preference.</p>
+</section>
+<script>
+document.getElementById('save-seat').addEventListener('click', () => {
+  document.getElementById('booking-error').hidden = false;
+  document.getElementById('${focusId}').focus();
+});
+</script>`;
+
 const STATES = [
   {
     id: 'loading', sc: ['4.1.3'],
@@ -88,10 +105,8 @@ and a letter from A to F.</p>
 <p role="status" aria-live="polite">Seat 14A is available.</p></form>`,
   },
   {
-    id: 'submitted', sc: ['4.1.3', '2.4.3'],
-    brokenNote: 'Submission succeeded and the confirmation was written into the page, but '
-      + 'focus stayed on the now-removed button and nothing was announced. A screen-reader '
-      + 'user has no way to know it worked.',
+    id: 'submitted', sc: ['4.1.3'],
+    brokenNote: 'The success confirmation appears as ordinary text without a status region.',
     broken: `<div><p>Seat 14A confirmed.</p></div>`,
     correctNote: 'Confirmation in a live region AND a focusable heading that receives focus, '
       + 'so both announcement and focus position are handled.',
@@ -103,16 +118,12 @@ and a letter from A to F.</p>
   },
   {
     id: 'error', sc: ['3.3.1', '2.4.3'],
-    brokenNote: 'A page-level failure rendered as a styled box. Not a landmark, not announced, '
-      + 'focus left wherever it was, and no route to recovery.',
-    broken: `<div style="border:2px solid #b00;padding:1rem">Something went wrong.</div>`,
-    correctNote: 'An alert that is announced, focusable, names the problem and offers a way out.',
-    correct: `<div role="alert" tabindex="-1" id="e">
-  <h2>We could not save your seat</h2>
-  <p>The booking service did not respond. Your card has not been charged.</p>
-  <p><a href="#retry">Try again</a> or <a href="#help">contact support</a>.</p>
-</div>
-<script>document.getElementById('e').focus();</script>`,
+    brokenNote: 'When saving fails, focus jumps to the secondary support link. The next Tab leaves the error '
+      + 'panel, skipping the primary retry action.',
+    broken: errorRecovery('error-support'),
+    correctNote: 'When saving fails, focus moves to the error heading. The next Tab reaches the retry action '
+      + 'before the support link.',
+    correct: errorRecovery('error-heading'),
   },
   {
     id: 'offline', sc: ['4.1.3', '3.3.1'],

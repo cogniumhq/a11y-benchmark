@@ -60,8 +60,9 @@ test('every decision cites a public source and names a reviewer', () => {
   }
 });
 
-test('every decision names a case and criterion the corpus actually asserts', () => {
-  for (const decision of adjudication.decisions) {
+test('every current decision names a case and criterion the corpus actually asserts', () => {
+  const { current } = partitionDecisions(adjudication, corpus);
+  for (const decision of current.values()) {
     const fixture = corpus.cases.get(decision.case_id);
     assert.ok(fixture, `${decision.case_id} is not in the corpus`);
     assert.ok(
@@ -117,8 +118,9 @@ test('a decision survives metadata changing on its own case', () => {
   });
 
   const { current, stale } = partitionDecisions(adjudication, moved);
-  assert.deepEqual(stale, [], 'metadata is not part of what the corpus asserts');
-  assert.equal(current.size, adjudication.decisions.length);
+  const baseline = partitionDecisions(adjudication, corpus);
+  assert.deepEqual(stale, baseline.stale, 'metadata is not part of what the corpus asserts');
+  assert.deepEqual(current, baseline.current);
 });
 
 test('a decision survives a sibling case in the same family changing', () => {
@@ -193,10 +195,17 @@ test('a decision for a case that no longer exists is reported, not silently drop
   assert.ok(stale.some((row) => row.stale_reason.includes('no longer exists')));
 });
 
-test('committed decisions are current against the committed corpus', () => {
+test('only superseded tab and dialog decisions expire against the committed corpus', () => {
   const { current, stale } = partitionDecisions(adjudication, corpus);
-  assert.deepEqual(stale, [], 'a committed decision must match the assertion it was reviewed against');
-  assert.equal(current.size, adjudication.decisions.length);
+  assert.deepEqual(stale.map((row) => `${row.case_id}|${row.criterion}`).sort(), [
+    'patterns-dialog|2.1.1',
+    'patterns-dialog|2.4.3',
+    'patterns-dialog|4.1.2',
+    'patterns-tabs|2.1.1',
+    'patterns-tabs|2.4.3',
+    'patterns-tabs|4.1.2',
+  ]);
+  assert.equal(current.size, adjudication.decisions.length - stale.length);
 });
 
 // --- undeclared findings expire by the same rule -----------------------------
@@ -228,15 +237,18 @@ test('a stale undeclared review is not counted as reviewed', () => {
   }
 });
 
-test('the three dragging reviews stay expired after migration', () => {
+test('superseded dragging and tabs reviews stay expired', () => {
   // scenario-dragging_required lost 2.5.1 from its ground truth when #54 gave
   // its handles real listeners, so reviews made against the old pair must not
   // be revalidated by the move to assertion digests. They are pinned at the
   // ground truth the reviewer actually saw.
   const { stale } = partitionUndeclared(adjudication, corpus);
-  const ids = new Set(stale.map((row) => row.case_id));
-  assert.deepEqual([...ids], ['scenario-dragging_required']);
-  assert.equal(stale.length, 3);
+  assert.deepEqual(stale.map((row) => `${row.case_id}|${row.criterion}`).sort(), [
+    'patterns-tabs|1.3.1',
+    'scenario-dragging_required|2.1.1',
+    'scenario-dragging_required|2.4.7',
+    'scenario-dragging_required|3.2.1',
+  ]);
 });
 
 test('every live record pins the digest its case computes today', () => {
@@ -248,7 +260,10 @@ test('every live record pins the digest its case computes today', () => {
     // Either it matches today (live) or it is one of the records deliberately
     // pinned at older ground truth so that it reads as stale.
     if (row.assertion_sha256 !== live) {
-      assert.equal(row.case_id, 'scenario-dragging_required');
+      assert.ok(
+        ['patterns-dialog', 'patterns-tabs', 'scenario-dragging_required'].includes(row.case_id),
+        `${row.case_id} unexpectedly has a stale review`,
+      );
     }
   }
 });

@@ -1,7 +1,7 @@
 {
   "description": "APG component patterns as correct/broken pairs. Custom widgets are where scanners are weakest and products actually break. The correct half is load-bearing: any scanner can flag everything, only an accurate one leaves APG-conformant markup alone.",
   "source": "https://www.w3.org/WAI/ARIA/apg/patterns/",
-  "generated": "2026-12-12",
+  "generated": "2026-12-16",
   "counts": {
     "patterns": 16,
     "cases": 32,
@@ -158,8 +158,7 @@
       ],
       "min_criteria": {
         "4.1.2": 1,
-        "2.1.1": 1,
-        "2.4.3": 1
+        "2.1.1": 1
       },
       "must_not_report": [],
       "expected_outcome": "fail",
@@ -191,8 +190,7 @@
       "min_criteria": {},
       "must_not_report": [
         "4.1.2",
-        "2.1.1",
-        "2.4.3"
+        "2.1.1"
       ],
       "expected_outcome": "pass",
       "notes": "tablist/tab/tabpanel with roving tabindex, aria-selected and aria-controls."
@@ -223,8 +221,7 @@
       ],
       "min_criteria": {
         "4.1.2": 1,
-        "2.1.1": 1,
-        "2.4.3": 1
+        "2.1.1": 1
       },
       "must_not_report": [],
       "expected_outcome": "fail",
@@ -257,8 +254,7 @@
       "min_criteria": {},
       "must_not_report": [
         "4.1.2",
-        "2.1.1",
-        "2.4.3"
+        "2.1.1"
       ],
       "expected_outcome": "pass",
       "notes": "Native <dialog> with showModal(): dialog role, accessible name, inert background, focus moved in by the platform and restored on close."

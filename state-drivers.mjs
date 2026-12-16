@@ -113,6 +113,15 @@ const WIRING = [
 // post-condition checked false-before / true-after, so none of these is a
 // plausible-looking selector nobody ran.
 const INTERACTION = {
+  'state-error': {
+    steps: [click('#save-seat')],
+    post_condition: { kind: 'present', selector: '#booking-error:not([hidden])' },
+  },
+  'state-safe_error': {
+    steps: [click('#save-seat')],
+    post_condition: { kind: 'present', selector: '#booking-error:not([hidden])' },
+  },
+
   // Client-side route. #view-settings is created by the router on the click
   // and does not exist at load; its URL, loaded directly, serves Trips.
   'access-spa_route': {

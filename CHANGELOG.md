@@ -5,6 +5,13 @@ machine-readable manifest and schema versions are recorded with every release.
 
 ## Unreleased
 
+### Focus-order fixtures
+
+- Remove six WCAG 2.4.3 assertions that did not exercise a disruptive focus
+  sequence (#135). The error-recovery pair now opens a recovery panel after
+  a failed save and demonstrates whether the next Tab reaches its primary
+  retry action. Pin and rebaseline comparisons when adopting this revision.
+
 ### Changed (markup, not ground truth)
 
 - Every fixture's trailing **"Back to the index"** link is now wrapped in a

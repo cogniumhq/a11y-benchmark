@@ -58,12 +58,11 @@ const JOURNEYS = [
     id: 'booking',
     label: 'Book a seat',
     journey: 'high-stakes',
-    sc: ['3.2.3', '3.3.4', '3.3.7', '2.4.3'],
+    sc: ['3.2.3', '3.3.4', '3.3.7'],
     defect: 'Navigation order changes between steps, the email already given in step 1 is '
-      + 'asked for again in step 2, there is no review before the booking is committed, and '
-      + 'focus is never moved when the step changes.',
+      + 'asked for again in step 2, and there is no review before the booking is committed.',
     fixed: 'Navigation keeps a consistent order, previously entered data is carried forward, '
-      + 'a review step precedes submission, and focus moves to the step heading.',
+      + 'and a review step precedes submission.',
     steps: {
       broken: [
         ['index.html', 'Book a seat', nav('index.html'),
@@ -179,7 +178,7 @@ const JOURNEYS = [
     id: 'destructive',
     label: 'Cancel a booking',
     journey: 'destructive',
-    sc: ['3.3.4', '4.1.3', '2.4.3'],
+    sc: ['3.3.4', '4.1.3'],
     defect: 'A cancel control that acts immediately, with no confirmation, no review of what '
       + 'is about to be lost, no announcement afterwards and no undo.',
     fixed: 'Confirmation step naming the consequence, announced result, and a reversal window.',
@@ -210,7 +209,7 @@ const JOURNEYS = [
     id: 'consent',
     label: 'Cookie consent',
     journey: 'consent',
-    sc: ['2.1.1', '2.4.3', '1.3.1'],
+    sc: ['2.1.1', '1.3.1'],
     defect: 'A consent banner that covers the page, is not reachable by keyboard, does not '
       + 'receive focus, and whose "reject" option is a styled div while "accept" is a button.',
     fixed: 'A dialog that takes focus, offers reject and accept as equal native controls, and '

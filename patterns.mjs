@@ -64,7 +64,7 @@ const PATTERNS = [
   },
   {
     id: 'tabs', apg: 'tabs',
-    sc: ['4.1.2', '2.1.1', '2.4.3'], needs: ['nonvisual-access', 'alternative-input'],
+    sc: ['4.1.2', '2.1.1'], needs: ['nonvisual-access', 'alternative-input'],
     brokenNote: 'role=tab asserted on non-focusable divs with no tablist, no tabpanel and no selected state.',
     broken: `<div><div role="tab">Flights</div><div role="tab">Hotels</div></div>
 <div><p>Flight results.</p></div>`,
@@ -78,7 +78,7 @@ const PATTERNS = [
   },
   {
     id: 'dialog', apg: 'dialog-modal',
-    sc: ['4.1.2', '2.1.1', '2.4.3'], needs: ['nonvisual-access', 'alternative-input', 'focus-support'],
+    sc: ['4.1.2', '2.1.1'], needs: ['nonvisual-access', 'alternative-input', 'focus-support'],
     brokenNote: 'A styled div overlay: no dialog role, no accessible name, background not inert, '
       + 'focus never moved in and never restored on close.',
     broken: `<div class="btn" onclick="document.getElementById('m1').hidden=false">Change seat</div>

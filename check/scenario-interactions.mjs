@@ -15,6 +15,27 @@ const open = async (path) => {
 
 try {
   {
+    const page = await open('ui-states/error.html');
+    await page.getByRole('button', { name: 'Save seat choice' }).press('Enter');
+    assert.equal(await page.locator(':focus').getAttribute('id'), 'error-support');
+    await page.keyboard.press('Tab');
+    assert.equal(await page.locator(':focus').textContent(), 'Back to the index',
+      'the broken sequence skips the primary retry action when tabbing forward');
+    await page.close();
+  }
+
+  {
+    const page = await open('ui-states/safe_error.html');
+    await page.getByRole('button', { name: 'Save seat choice' }).press('Enter');
+    assert.equal(await page.locator(':focus').getAttribute('id'), 'error-heading');
+    await page.keyboard.press('Tab');
+    assert.equal(await page.locator(':focus').getAttribute('id'), 'error-retry');
+    await page.keyboard.press('Tab');
+    assert.equal(await page.locator(':focus').getAttribute('id'), 'error-support');
+    await page.close();
+  }
+
+  {
     const page = await open('scenarios/meaningful_sequence.html');
     const items = page.locator('ol li');
     const dom = await items.allTextContents();

@@ -1,7 +1,7 @@
 <!--
   Seat selection — error (broken)
   WCAG: 3.3.1, 2.4.3
-  A page-level failure rendered as a styled box. Not a landmark, not announced, focus left wherever it was, and no route to recovery.
+  When saving fails, focus jumps to the secondary support link. The next Tab leaves the error panel, skipping the primary retry action.
 -->
 <!doctype html>
 <html lang="en">
@@ -14,7 +14,23 @@
 <body>
 <main>
 <h1>Seat selection — error (broken)</h1>
-<p>A page-level failure rendered as a styled box. Not a landmark, not announced, focus left wherever it was, and no route to recovery.</p><hr><div style="border:2px solid #b00;padding:1rem">Something went wrong.</div>
+<p>When saving fails, focus jumps to the secondary support link. The next Tab leaves the error panel, skipping the primary retry action.</p><hr><form><label for="seat">Seat preference</label>
+<input id="seat" name="seat" value="14A">
+<button id="save-seat" type="button">Save seat choice</button></form>
+<section id="booking-error" aria-labelledby="error-heading" hidden>
+  <h2 id="error-heading" tabindex="-1">We could not save your seat</h2>
+  <p>The booking service did not respond. Your card has not been charged.</p>
+  <p><a id="error-retry" href="#retry-info">Try again</a> or
+  <a id="error-support" href="#support-info">contact support</a>.</p>
+  <p id="retry-info">You can submit the same seat choice again.</p>
+  <p id="support-info">Give support your flight number and seat preference.</p>
+</section>
+<script>
+document.getElementById('save-seat').addEventListener('click', () => {
+  document.getElementById('booking-error').hidden = false;
+  document.getElementById('error-support').focus();
+});
+</script>
 </main>
 <footer><p><a href="../index.html">Back to the index</a></p></footer>
 </body>
