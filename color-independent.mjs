@@ -99,6 +99,7 @@ format name@example.com.</p></form>`,
   },
   {
     id: 'chart_series_color_only', check: 'chart-series',
+    question: 'Can a reader distinguish the chart series and match each series to its legend label without using colour?',
     sc: ['1.4.1'], needs: ['color-independent', 'nonvisual-access', 'language-clarity'],
     brokenNote: 'Two series separated only by hue, with a colour-keyed legend. Automation '
       + 'can flag the pattern; whether the series remain readable is a judgement call — '
@@ -234,21 +235,24 @@ ${['', 'p', 'd', 't', 'a'].map((f, i) => `  <figure>
 const cases = [];
 for (const c of CASES) {
   for (const [kind, body, note] of [['broken', c.broken, c.brokenNote], ['correct', c.correct, c.correctNote]]) {
+    const question = kind === 'broken' ? c.question : undefined;
+    const mode = question ? 'guided' : kind === 'broken' ? 'tp' : 'safe';
     const file = kind === 'broken' ? `${c.id}.html` : `safe_${c.id}.html`;
     const header = `<!--\n  ${c.id} — ${kind}\n  WCAG: ${c.sc.join(', ')}\n  check: ${c.check}\n  needs: ${c.needs.join(', ')}\n  ${note}\n-->\n`;
     fs.writeFileSync(path.join(DIR, file), header + page(`${c.id} — ${kind}`, `<p>${note}</p><hr>${body}`));
     cases.push({
       id: `color-${kind === 'broken' ? c.id : 'safe_' + c.id}`,
-      mode: kind === 'broken' ? 'tp' : 'safe',
+      mode,
       path: `color-independent/${file}`,
       color_check: c.check,
       surface: 'web', journey: 'form-lifecycle', ui_state: kind === 'broken' ? 'invalid' : 'default',
       method: ['visual', 'runtime-dom'],
       input_at: ['pointer', 'keyboard'],
       user_needs: c.needs,
-      min_criteria: kind === 'broken' ? Object.fromEntries(c.sc.map((s) => [s, 1])) : {},
+      min_criteria: mode === 'tp' ? Object.fromEntries(c.sc.map((s) => [s, 1])) : {},
       must_not_report: kind === 'broken' ? [] : c.sc,
-      expected_outcome: kind === 'broken' ? 'fail' : 'pass',
+      expected_outcome: question ? 'cannot-tell' : kind === 'broken' ? 'fail' : 'pass',
+      ...(question ? { question, guided_criteria: c.sc, requires_human: true } : {}),
       notes: note,
     });
   }
