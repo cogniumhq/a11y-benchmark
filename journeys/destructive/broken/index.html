@@ -17,7 +17,14 @@
 <header><nav aria-label="Steps"><ul><li><a href="help.html">Help</a></li><li><a href="index.html" aria-current="page">Home</a></li><li><a href="step1.html">Search</a></li><li><a href="step2.html">Details</a></li><li><a href="step3.html">Review</a></li></ul></nav></header>
 <main id="main">
 <h1 tabindex="-1" id="h">Your bookings</h1>
-<p>BA117 — seat 14A</p><button type="button">Cancel booking</button>
+<p>BA117 — seat 14A</p>
+<button id="cancel-booking" type="button">Cancel booking</button>
+<p id="cancel-status"></p>
+<script>
+document.getElementById('cancel-booking').addEventListener('click', () => {
+  document.getElementById('cancel-status').textContent = 'BA117 cancelled.';
+}, { once: true });
+</script>
 </main>
 </body>
 </html>

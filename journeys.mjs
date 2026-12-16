@@ -186,19 +186,35 @@ const JOURNEYS = [
     steps: {
       broken: [
         ['index.html', 'Your bookings', nav('index.html'),
-          `<p>BA117 — seat 14A</p><button type="button">Cancel booking</button>`],
+          `<p>BA117 — seat 14A</p>
+<button id="cancel-booking" type="button">Cancel booking</button>
+<p id="cancel-status"></p>
+<script>
+document.getElementById('cancel-booking').addEventListener('click', () => {
+  document.getElementById('cancel-status').textContent = 'BA117 cancelled.';
+}, { once: true });
+</script>`],
         ['step1.html', 'Cancelled', nav('step1.html'), `<p>Cancelled.</p>`],
         ['help.html', 'Help', nav('help.html'), `<p>Contact support.</p>`],
       ],
       correct: [
         ['index.html', 'Your bookings', nav('index.html'),
-          `<p>BA117 — seat 14A</p><p><a href="step1.html">Cancel booking</a></p>`],
+          `<p>BA117 — seat 14A</p><p><a id="cancel-review" href="step1.html">Cancel booking</a></p>`],
         ['step1.html', 'Confirm cancellation', nav('step1.html'),
           `<h2>Cancel BA117?</h2>
 <p>Your seat 14A will be released and GBP 42.00 refunded in 5 working days. This cannot be
    undone after 24 hours.</p>
-<form action="step2.html"><button type="submit">Yes, cancel BA117</button></form>
-<p><a href="index.html">Keep my booking</a></p>`],
+<form id="confirm-cancel" action="step2.html"><button type="submit">Yes, cancel BA117</button></form>
+<p><a href="index.html">Keep my booking</a></p>
+<p id="cancel-status" role="status"></p>
+<p id="cancel-undo" hidden><a href="index.html">Undo this cancellation</a> within 24 hours.</p>
+<script>
+document.getElementById('confirm-cancel').addEventListener('submit', (event) => {
+  event.preventDefault();
+  document.getElementById('cancel-status').textContent = 'BA117 cancelled.';
+  document.getElementById('cancel-undo').hidden = false;
+});
+</script>`],
         ['step2.html', 'Cancelled', nav('step2.html'),
           `<div role="status"><h2>BA117 cancelled</h2>
 <p>GBP 42.00 will be refunded. <a href="index.html">Undo this cancellation</a> within 24 hours.</p></div>`],

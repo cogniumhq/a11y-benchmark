@@ -1,7 +1,7 @@
 <!--
   Seat selection — busy (correct)
   WCAG: 4.1.3
-  aria-busy on the region, the control disabled while in flight, and progress announced politely.
+  Saving the same seat choice sends its progress message through a live status region.
 -->
 <!doctype html>
 <html lang="en">
@@ -14,10 +14,15 @@
 <body>
 <main>
 <h1>Seat selection — busy (correct)</h1>
-<p>aria-busy on the region, the control disabled while in flight, and progress announced politely.</p><hr><form aria-busy="true"><label for="seat">Seat preference</label>
+<p>Saving the same seat choice sends its progress message through a live status region.</p><hr><form><label for="seat">Seat preference</label>
 <input id="seat" name="seat" value="14A">
-<button type="submit" disabled aria-describedby="sv">Saving…</button>
-<p id="sv" role="status" aria-live="polite">Saving your seat choice.</p></form>
+<button id="save-seat" type="button">Save seat choice</button></form>
+<p id="saving-status" role="status"></p>
+<script>
+document.getElementById('save-seat').addEventListener('click', () => {
+  document.getElementById('saving-status').textContent = 'Saving your seat choice.';
+}, { once: true });
+</script>
 </main>
 <footer><p><a href="../index.html">Back to the index</a></p></footer>
 </body>

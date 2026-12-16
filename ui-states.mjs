@@ -38,6 +38,42 @@ ${body}
 const FIELD = (extra = '') => `<label for="seat">Seat preference</label>
 <input id="seat" name="seat" ${extra}>`;
 
+const correctedSeat = (announce) => `<form>${FIELD('value="14Q" aria-invalid="true" aria-describedby="seat-error"')}
+<p id="seat-error">Seat 14Q does not exist on this aircraft.</p>
+<button id="apply-correction" type="button">Use seat 14A</button>
+<p id="correction-status"${announce ? ' role="status"' : ''}></p></form>
+<script>
+document.getElementById('apply-correction').addEventListener('click', () => {
+  const seat = document.getElementById('seat');
+  seat.value = '14A';
+  seat.removeAttribute('aria-invalid');
+  seat.removeAttribute('aria-describedby');
+  document.getElementById('seat-error').remove();
+  document.getElementById('correction-status').textContent = 'Seat 14A is valid.';
+}, { once: true });
+</script>`;
+
+const offlineSeat = (announce) => `<form><fieldset id="seat-options"><legend>Seat selection</legend>
+${FIELD()}<button type="button">Continue</button></fieldset></form>
+<button id="disconnect" type="button">Simulate going offline</button>
+<p id="offline-status"${announce ? ' role="status"' : ''}></p>
+<script>
+document.getElementById('disconnect').addEventListener('click', () => {
+  document.getElementById('seat-options').disabled = true;
+  document.getElementById('offline-status').textContent =
+    'You are offline. Seat changes will be saved when the connection returns.';
+});
+</script>`;
+
+const savingSeat = (announce) => `<form>${FIELD('value="14A"')}
+<button id="save-seat" type="button">Save seat choice</button></form>
+<p id="saving-status"${announce ? ' role="status"' : ''}></p>
+<script>
+document.getElementById('save-seat').addEventListener('click', () => {
+  document.getElementById('saving-status').textContent = 'Saving your seat choice.';
+}, { once: true });
+</script>`;
+
 const STATES = [
   {
     id: 'loading', sc: ['4.1.3'],
@@ -77,15 +113,10 @@ and a letter from A to F.</p>
   },
   {
     id: 'corrected', sc: ['4.1.3'],
-    brokenNote: 'The user fixed the error, but aria-invalid is still true and the stale error '
-      + 'message is still associated with the field — so the field keeps announcing itself as '
-      + 'invalid after it is valid.',
-    broken: `<form>${FIELD('value="14A" aria-invalid="true" aria-describedby="err2"')}
-<p id="err2"></p>
-<script>document.getElementById('err2').textContent='Seat 14Q does not exist on this aircraft.';</script></form>`,
-    correctNote: 'Invalid state cleared, stale message removed, and the correction confirmed.',
-    correct: `<form>${FIELD('value="14A" aria-invalid="false"')}
-<p role="status" aria-live="polite">Seat 14A is available.</p></form>`,
+    brokenNote: 'Applying the seat correction clears the field error and displays a confirmation without announcing it.',
+    broken: correctedSeat(false),
+    correctNote: 'Applying the same correction confirms it through a live status region.',
+    correct: correctedSeat(true),
   },
   {
     id: 'submitted', sc: ['4.1.3', '2.4.3'],
@@ -116,15 +147,10 @@ and a letter from A to F.</p>
   },
   {
     id: 'offline', sc: ['4.1.3', '3.3.1'],
-    brokenNote: 'Connectivity dropped and the UI greyed itself out. The disabled appearance is '
-      + 'purely visual — the controls are not actually disabled and nothing was announced.',
-    broken: `<form style="opacity:.4">${FIELD()}<button type="button">Continue</button></form>
-<p id="offline-status"></p>
-<script>document.getElementById('offline-status').textContent='You are offline. Seat changes will be saved when the connection returns.';</script>`,
-    correctNote: 'Status announced, controls genuinely disabled, and the reason given in text.',
-    correct: `<p role="status" aria-live="polite">You are offline. Seat changes will be saved when
-the connection returns.</p>
-<form>${FIELD('disabled')}<button type="button" disabled>Continue</button></form>`,
+    brokenNote: 'The simulated connection loss disables the form and writes an offline notice without announcing it.',
+    broken: offlineSeat(false),
+    correctNote: 'The same connection loss is reported through a live status region.',
+    correct: offlineSeat(true),
   },
   {
     id: 'permission-denied', sc: ['3.3.1', '1.3.1'],
@@ -166,14 +192,10 @@ the connection returns.</p>
   },
   {
     id: 'busy', sc: ['4.1.3'],
-    brokenNote: 'The form is mid-submit. The button label changed to "Saving…" but nothing is '
-      + 'marked busy, the button is still activatable, and repeat presses submit again.',
-    broken: `<form>${FIELD('value="14A"')}<button type="button">Saving…</button></form>`,
-    correctNote: 'aria-busy on the region, the control disabled while in flight, and progress '
-      + 'announced politely.',
-    correct: `<form aria-busy="true">${FIELD('value="14A"')}
-<button type="submit" disabled aria-describedby="sv">Saving…</button>
-<p id="sv" role="status" aria-live="polite">Saving your seat choice.</p></form>`,
+    brokenNote: 'Saving the seat choice displays a progress message without announcing it.',
+    broken: savingSeat(false),
+    correctNote: 'Saving the same seat choice sends its progress message through a live status region.',
+    correct: savingSeat(true),
   },
 ];
 

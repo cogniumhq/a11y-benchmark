@@ -27,6 +27,24 @@ const page = (title, body, head = '') => `<!doctype html>
 ${body}
 </main><footer><p><a href="../index.html">Back to the index</a></p></footer></body></html>`;
 
+const liveChat = (announce) => `<div id="chat-log"${announce ? ' role="log" aria-label="Conversation"' : ''}>
+<p>${announce ? '<strong>Agent:</strong>' : 'Agent:'} How can I help?</p></div>
+<label for="chat-message">Message</label><input id="chat-message">
+<button id="chat-send" type="button">Send</button>
+<script>
+document.getElementById('chat-send').addEventListener('click', () => {
+  const field = document.getElementById('chat-message');
+  const message = field.value.trim();
+  if (!message) return;
+  const sent = document.createElement('p');
+  sent.textContent = 'You: ' + message;
+  const reply = document.createElement('p');
+  reply.textContent = 'Agent: A reply arrived.';
+  document.getElementById('chat-log').append(sent, reply);
+  field.value = '';
+});
+</script>`;
+
 const S = [
   {
     id: 'keyboard_trap', journey: 'overlay', sc: ['2.1.2'],
@@ -191,15 +209,10 @@ popover.addEventListener('keydown', function (event) {
   {
     id: 'live_chat', journey: 'realtime', sc: ['4.1.3', '1.3.1'],
     needsAt: ['sr-nvda', 'keyboard'],
-    brokenNote: 'Incoming messages append to a div with no live region, so a screen-reader '
-      + 'user never learns a reply arrived.',
-    broken: `<div id="log1"><p>Agent: How can I help?</p></div>
-<label for="m1">Message</label><input id="m1"><button type="button">Send</button>
-<script>var reply=document.createElement('p');reply.textContent='Agent: A reply arrived.';document.getElementById('log1').appendChild(reply);</script>`,
-    correctNote: 'role=log with polite announcement, and each message names its sender.',
-    correct: `<div id="log2" role="log" aria-live="polite" aria-label="Conversation">
-<p><strong>Agent:</strong> How can I help?</p></div>
-<label for="m2">Message</label><input id="m2"><button type="submit">Send</button>`,
+    brokenNote: 'Sending a message appends an agent reply to a transcript without a log role.',
+    broken: liveChat(false),
+    correctNote: 'Sending a message appends the agent reply to a live log with a conversation label.',
+    correct: liveChat(true),
   },
   {
     // 1.4.4 Resize Text is about zoom and is not what this page breaks — the viewport

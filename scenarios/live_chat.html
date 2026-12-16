@@ -3,7 +3,7 @@
   WCAG: 4.1.3, 1.3.1
   journey: realtime
   input/AT most affected: sr-nvda, keyboard
-  Incoming messages append to a div with no live region, so a screen-reader user never learns a reply arrived.
+  Sending a message appends an agent reply to a transcript without a log role.
 -->
 <!doctype html>
 <html lang="en">
@@ -14,7 +14,21 @@
 <link rel="stylesheet" href="../fixture.css">
 </head>
 <body><main><h1>live_chat — broken</h1>
-<p>Incoming messages append to a div with no live region, so a screen-reader user never learns a reply arrived.</p><hr><div id="log1"><p>Agent: How can I help?</p></div>
-<label for="m1">Message</label><input id="m1"><button type="button">Send</button>
-<script>var reply=document.createElement('p');reply.textContent='Agent: A reply arrived.';document.getElementById('log1').appendChild(reply);</script>
+<p>Sending a message appends an agent reply to a transcript without a log role.</p><hr><div id="chat-log">
+<p>Agent: How can I help?</p></div>
+<label for="chat-message">Message</label><input id="chat-message">
+<button id="chat-send" type="button">Send</button>
+<script>
+document.getElementById('chat-send').addEventListener('click', () => {
+  const field = document.getElementById('chat-message');
+  const message = field.value.trim();
+  if (!message) return;
+  const sent = document.createElement('p');
+  sent.textContent = 'You: ' + message;
+  const reply = document.createElement('p');
+  reply.textContent = 'Agent: A reply arrived.';
+  document.getElementById('chat-log').append(sent, reply);
+  field.value = '';
+});
+</script>
 </main><footer><p><a href="../index.html">Back to the index</a></p></footer></body></html>

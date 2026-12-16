@@ -1,7 +1,7 @@
 <!--
   Seat selection — offline (correct)
   WCAG: 4.1.3, 3.3.1
-  Status announced, controls genuinely disabled, and the reason given in text.
+  The same connection loss is reported through a live status region.
 -->
 <!doctype html>
 <html lang="en">
@@ -14,10 +14,18 @@
 <body>
 <main>
 <h1>Seat selection — offline (correct)</h1>
-<p>Status announced, controls genuinely disabled, and the reason given in text.</p><hr><p role="status" aria-live="polite">You are offline. Seat changes will be saved when
-the connection returns.</p>
-<form><label for="seat">Seat preference</label>
-<input id="seat" name="seat" disabled><button type="button" disabled>Continue</button></form>
+<p>The same connection loss is reported through a live status region.</p><hr><form><fieldset id="seat-options"><legend>Seat selection</legend>
+<label for="seat">Seat preference</label>
+<input id="seat" name="seat" ><button type="button">Continue</button></fieldset></form>
+<button id="disconnect" type="button">Simulate going offline</button>
+<p id="offline-status" role="status"></p>
+<script>
+document.getElementById('disconnect').addEventListener('click', () => {
+  document.getElementById('seat-options').disabled = true;
+  document.getElementById('offline-status').textContent =
+    'You are offline. Seat changes will be saved when the connection returns.';
+});
+</script>
 </main>
 <footer><p><a href="../index.html">Back to the index</a></p></footer>
 </body>
