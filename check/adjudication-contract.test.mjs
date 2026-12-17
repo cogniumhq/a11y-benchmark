@@ -228,11 +228,15 @@ test('a stale undeclared review is not counted as reviewed', () => {
   }
 });
 
-test('reviews pinned before the dragging and offline ground-truth corrections stay expired', () => {
-  // The historical dragging reviews predate #54. The offline contrast
-  // reviews predate the removal of its unrelated input-error assertion.
+test('reviews of superseded dragging, chart and offline assertions stay expired', () => {
+  // Dragging lost 2.5.1 in #54. The chart moved to human judgement in #130.
+  // The offline contrast reviews predate the removal of its unrelated
+  // input-error assertion (#131). Each set retains the assertion digest the
+  // reviewer actually saw.
   const { stale } = partitionUndeclared(adjudication, corpus);
   assert.deepEqual(stale.map((row) => row.case_id).sort(), [
+    'color-chart_series_color_only',
+    'color-chart_series_color_only',
     'scenario-dragging_required',
     'scenario-dragging_required',
     'scenario-dragging_required',
@@ -251,7 +255,7 @@ test('every live record pins the digest its case computes today', () => {
     // pinned at older ground truth so that it reads as stale.
     if (row.assertion_sha256 !== live) {
       assert.ok(
-        ['scenario-dragging_required', 'state-offline'].includes(row.case_id),
+        ['scenario-dragging_required', 'color-chart_series_color_only', 'state-offline'].includes(row.case_id),
         `${row.case_id} unexpectedly has a stale review`,
       );
     }
@@ -347,7 +351,9 @@ test('every undeclared finding names a real pair and an undeclared criterion', (
   for (const row of adjudication.undeclared_findings) {
     const fixture = corpus.cases.get(row.case_id);
     assert.ok(fixture, `${row.case_id} is not in the corpus`);
-    assert.equal(fixture.mode, 'tp', `${row.case_id} is not a defect case`);
+    if (row.assertion_sha256 === assertionDigest(fixture)) {
+      assert.equal(fixture.mode, 'tp', `${row.case_id} is not a defect case`);
+    }
     assert.equal(
       Object.keys(fixture.min_criteria ?? {}).includes(row.criterion),
       false,
