@@ -2,7 +2,7 @@
   "$schema": "./schemas/sources.schema.json",
   "format": "cognium-a11y-sources",
   "format_version": "1.0.0",
-  "generated": "2026-12-06",
+  "generated": "2026-12-14",
   "policy": {
     "refresh": "node refresh-sources.mjs --check reports drift; --apply re-derives the vendored snapshots. The scheduled workflow pushes only the refresh branch, asks for a pull request, and never pushes to the default branch.",
     "fail_closed": "An upstream that returns 404 or 410, or whose declared licence string has changed, stops the refresh. The stale snapshot is kept and a maintainer resolves it by hand.",
@@ -51,8 +51,8 @@
         "upstream_value": "https://act-rules.github.io/pages/license/"
       },
       "upstream": {
-        "sha256": "sha256:49051da603afa6d28b94ef3e758146dafcbe72bade7202a24636bab3ea4c0036",
-        "fetched": "2026-11-05",
+        "sha256": "sha256:1f9310fad58e424486d87e8a256d0405291c6d2757682c9ca800cbe6851b325e",
+        "fetched": "2026-12-14",
         "counts": {
           "testcases": 1211
         }
@@ -78,8 +78,8 @@
         "notice": "THIRD_PARTY_NOTICES.md"
       },
       "upstream": {
-        "sha256": "sha256:6d2185a158adfb71ebe4811fabf0e787ae9f79b91d44fa98e05f18a4abd10e62",
-        "fetched": "2026-12-06"
+        "sha256": "sha256:96e35a88406215268f34f76364e7e72538fa94ce0dbd81553b6d1bb814b899a3",
+        "fetched": "2026-12-14"
       }
     }
   ]
