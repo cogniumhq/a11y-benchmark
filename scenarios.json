@@ -1,6 +1,6 @@
 {
   "description": "Remaining scenario types at their honest unit. Several target an input mode rather than a criterion family: label_in_name is the defect voice control is uniquely blocked by, dragging_required the one switch access is.",
-  "generated": "2026-12-13",
+  "generated": "2026-12-17",
   "counts": {
     "scenarios": 22,
     "cases": 44
@@ -138,8 +138,7 @@
       ],
       "user_needs": [],
       "min_criteria": {
-        "4.1.3": 1,
-        "3.3.1": 1
+        "4.1.3": 1
       },
       "must_not_report": [],
       "expected_outcome": "fail",
@@ -164,8 +163,7 @@
       "user_needs": [],
       "min_criteria": {},
       "must_not_report": [
-        "4.1.3",
-        "3.3.1"
+        "4.1.3"
       ],
       "expected_outcome": "pass",
       "notes": "The result lands in a live region tied to the field."
@@ -358,7 +356,7 @@
       },
       "must_not_report": [],
       "expected_outcome": "fail",
-      "notes": "Incoming messages append to a div with no live region, so a screen-reader user never learns a reply arrived."
+      "notes": "Sending a message appends an agent reply to a transcript without a log role."
     },
     {
       "id": "scenario-safe_live_chat",
@@ -370,8 +368,11 @@
       "method": [
         "runtime-dom",
         "ax-tree",
-        "visual"
+        "visual",
+        "interaction",
+        "state-exploration"
       ],
+      "state_dependency": "script",
       "input_at": [
         "sr-nvda",
         "keyboard"
@@ -383,7 +384,7 @@
         "1.3.1"
       ],
       "expected_outcome": "pass",
-      "notes": "role=log with polite announcement, and each message names its sender."
+      "notes": "Sending a message appends the agent reply to a live log with a conversation label."
     },
     {
       "id": "scenario-text_spacing",

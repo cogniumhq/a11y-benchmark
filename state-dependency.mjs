@@ -137,7 +137,6 @@ export function mutatesDom(html) {
 const STATUS_ALREADY_IN_MARKUP = new Set([
   'state-loading',
   'state-submitted',
-  'state-busy',
   'state-timed-out',
   'scenario-async_validation',
   'scenario-infinite_scroll',

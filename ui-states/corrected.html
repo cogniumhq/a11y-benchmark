@@ -1,7 +1,7 @@
 <!--
   Seat selection — corrected (broken)
   WCAG: 4.1.3
-  The user fixed the error, but aria-invalid is still true and the stale error message is still associated with the field — so the field keeps announcing itself as invalid after it is valid.
+  Applying the seat correction clears the field error and displays a confirmation without announcing it.
 -->
 <!doctype html>
 <html lang="en">
@@ -14,10 +14,21 @@
 <body>
 <main>
 <h1>Seat selection — corrected (broken)</h1>
-<p>The user fixed the error, but aria-invalid is still true and the stale error message is still associated with the field — so the field keeps announcing itself as invalid after it is valid.</p><hr><form><label for="seat">Seat preference</label>
-<input id="seat" name="seat" value="14A" aria-invalid="true" aria-describedby="err2">
-<p id="err2"></p>
-<script>document.getElementById('err2').textContent='Seat 14Q does not exist on this aircraft.';</script></form>
+<p>Applying the seat correction clears the field error and displays a confirmation without announcing it.</p><hr><form><label for="seat">Seat preference</label>
+<input id="seat" name="seat" value="14Q" aria-invalid="true" aria-describedby="seat-error">
+<p id="seat-error">Seat 14Q does not exist on this aircraft.</p>
+<button id="apply-correction" type="button">Use seat 14A</button>
+<p id="correction-status"></p></form>
+<script>
+document.getElementById('apply-correction').addEventListener('click', () => {
+  const seat = document.getElementById('seat');
+  seat.value = '14A';
+  seat.removeAttribute('aria-invalid');
+  seat.removeAttribute('aria-describedby');
+  document.getElementById('seat-error').remove();
+  document.getElementById('correction-status').textContent = 'Seat 14A is valid.';
+}, { once: true });
+</script>
 </main>
 <footer><p><a href="../index.html">Back to the index</a></p></footer>
 </body>

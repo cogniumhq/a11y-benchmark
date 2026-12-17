@@ -16,12 +16,12 @@ import path from 'node:path';
 const ROOT = path.dirname(new URL(import.meta.url).pathname);
 const DIR = path.join(ROOT, 'journeys');
 
-// Navigation block. `variant` lets the broken journey reorder it between steps,
-// which is exactly what 3.2.3 prohibits.
-const nav = (current, { reorder = false, renameHelp = false, helpLast = false } = {}) => {
+// The same navigation recurs on each step. Overrides model either a
+// changed order or a changed label for a link to the same destination.
+const nav = (current, { reorder = false, renameHelp = false, helpLast = false, detailsLabel = 'Details' } = {}) => {
   let items = [
     ['index.html', 'Home'], ['step1.html', 'Search'],
-    ['step2.html', 'Details'], ['step3.html', 'Review'],
+    ['step2.html', detailsLabel], ['step3.html', 'Review'],
   ];
   if (reorder) items = [items[2], items[0], items[3], items[1]];
   const help = renameHelp ? 'Support' : 'Help';
@@ -109,7 +109,7 @@ const JOURNEYS = [
     id: 'signin',
     label: 'Sign in',
     journey: 'auth-challenge',
-    sc: ['3.3.8', '3.3.1', '2.1.1'],
+    sc: ['3.3.8', '2.1.1'],
     defect: 'Authentication depends on a transcription puzzle — copying distorted '
       + 'characters — and the password field blocks paste, which breaks password managers. '
       + 'Both are 3.3.8 failures and both obstruct memory support, reading support and alternative input.',
@@ -186,19 +186,35 @@ const JOURNEYS = [
     steps: {
       broken: [
         ['index.html', 'Your bookings', nav('index.html'),
-          `<p>BA117 — seat 14A</p><button type="button">Cancel booking</button>`],
+          `<p>BA117 — seat 14A</p>
+<button id="cancel-booking" type="button">Cancel booking</button>
+<p id="cancel-status"></p>
+<script>
+document.getElementById('cancel-booking').addEventListener('click', () => {
+  document.getElementById('cancel-status').textContent = 'BA117 cancelled.';
+}, { once: true });
+</script>`],
         ['step1.html', 'Cancelled', nav('step1.html'), `<p>Cancelled.</p>`],
         ['help.html', 'Help', nav('help.html'), `<p>Contact support.</p>`],
       ],
       correct: [
         ['index.html', 'Your bookings', nav('index.html'),
-          `<p>BA117 — seat 14A</p><p><a href="step1.html">Cancel booking</a></p>`],
+          `<p>BA117 — seat 14A</p><p><a id="cancel-review" href="step1.html">Cancel booking</a></p>`],
         ['step1.html', 'Confirm cancellation', nav('step1.html'),
           `<h2>Cancel BA117?</h2>
 <p>Your seat 14A will be released and GBP 42.00 refunded in 5 working days. This cannot be
    undone after 24 hours.</p>
-<form action="step2.html"><button type="submit">Yes, cancel BA117</button></form>
-<p><a href="index.html">Keep my booking</a></p>`],
+<form id="confirm-cancel" action="step2.html"><button type="submit">Yes, cancel BA117</button></form>
+<p><a href="index.html">Keep my booking</a></p>
+<p id="cancel-status" role="status"></p>
+<p id="cancel-undo" hidden><a href="index.html">Undo this cancellation</a> within 24 hours.</p>
+<script>
+document.getElementById('confirm-cancel').addEventListener('submit', (event) => {
+  event.preventDefault();
+  document.getElementById('cancel-status').textContent = 'BA117 cancelled.';
+  document.getElementById('cancel-undo').hidden = false;
+});
+</script>`],
         ['step2.html', 'Cancelled', nav('step2.html'),
           `<div role="status"><h2>BA117 cancelled</h2>
 <p>GBP 42.00 will be refunded. <a href="index.html">Undo this cancellation</a> within 24 hours.</p></div>`],
@@ -249,18 +265,19 @@ const JOURNEYS = [
     journey: 'navigate',
     // NOT 2.4.1. Every step here carries a <nav> landmark, and a landmark is itself a
     // recognised bypass mechanism (ARIA11), so the control passing is correct. The
-    // defects this journey actually carries are 2.4.5 (one route only) and 3.2.4 (the
-    // same destination labelled three different ways).
+    // journey covers 2.4.5 (one route only) and 3.2.4 (the same link in the
+    // recurring Steps navigation is labelled differently on one page).
     sc: ['2.4.5', '3.2.4'],
     defect: 'Only one route to any page — no search, no sitemap, no breadcrumb — and the same '
-      + 'destination is labelled differently in different places. No skip link, so every page '
+      + 'Details link is labelled Payment on the Search page in the recurring Steps navigation. '
+      + 'No skip link, so every page '
       + 'starts with the full navigation.',
     fixed: 'Multiple ways to reach a page, consistent labelling for the same destination, and '
       + 'a skip link.',
     steps: {
       broken: [
         ['index.html', 'Start', nav('index.html'), `<p><a href="step1.html">Flights</a></p>`],
-        ['step1.html', 'Search', nav('step1.html'), `<p><a href="step2.html">Air travel</a></p>`],
+        ['step1.html', 'Search', nav('step1.html', { detailsLabel: 'Payment' }), `<p><a href="step2.html">Air travel</a></p>`],
         ['step2.html', 'Details', nav('step2.html'), `<p><a href="step1.html">Journeys</a></p>`],
         ['help.html', 'Help', nav('help.html'), `<p>Contact support.</p>`],
       ],
@@ -330,7 +347,7 @@ const JOURNEYS = [
     id: 'checkout',
     label: 'Checkout',
     journey: 'commerce',
-    sc: ['3.3.4', '3.3.7', '2.4.5', '3.2.3'],
+    sc: ['3.3.4', '3.3.7', '2.4.5'],
     defect: 'No order summary before payment, the delivery address is re-typed despite being '
       + 'on the account, and the only route back to the basket is the browser Back button.',
     fixed: 'Summary before payment, saved address offered, and in-page routes between steps.',
