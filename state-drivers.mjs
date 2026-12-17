@@ -112,7 +112,37 @@ const WIRING = [
 // Keyed by case id. Each was executed against the real fixture and its
 // post-condition checked false-before / true-after, so none of these is a
 // plausible-looking selector nobody ran.
+const statusAfter = (steps, selector, pattern) => ({
+  steps,
+  post_condition: text(selector, pattern),
+});
+
+const correctedSeatStatus = statusAfter([click('#apply-correction')], '#correction-status', 'Seat 14A is valid');
+const offlineSeatStatus = statusAfter([click('#disconnect')], '#offline-status', 'You are offline');
+const savingSeatStatus = statusAfter([click('#save-seat')], '#saving-status', 'Saving your seat choice');
+const chatReply = statusAfter(
+  [fill('#chat-message', 'Can you help with my seat?'), click('#chat-send')],
+  '#chat-log', 'Agent: A reply arrived',
+);
+
 const INTERACTION = {
+  // The text reaches the same state in both halves. The criterion is how the
+  // new message is exposed, so the post-condition only checks its content.
+  'state-corrected': correctedSeatStatus,
+  'state-safe_corrected': correctedSeatStatus,
+  'state-offline': offlineSeatStatus,
+  'state-safe_offline': offlineSeatStatus,
+  'state-busy': savingSeatStatus,
+  'state-safe_busy': savingSeatStatus,
+  'scenario-live_chat': chatReply,
+  'scenario-safe_live_chat': chatReply,
+  'journey-destructive-broken': statusAfter(
+    [click('#cancel-booking')], '#cancel-status', 'BA117 cancelled',
+  ),
+  'journey-destructive-correct': statusAfter(
+    [click('#cancel-review'), click('#confirm-cancel button')], '#cancel-status', 'BA117 cancelled',
+  ),
+
   // Client-side route. #view-settings is created by the router on the click
   // and does not exist at load; its URL, loaded directly, serves Trips.
   'access-spa_route': {
@@ -324,6 +354,9 @@ function driverFor(fixture) {
     return { ...base, reached: 'not-drivable', reason: NOT_DRIVABLE[fixture.id] };
   }
 
+  const hand = INTERACTION[fixture.id];
+  if (hand) return { ...base, reached: 'interaction', ...hand };
+
   if (fixture.scope === 'multi-page' && (fixture.steps ?? []).length > 0) {
     return {
       ...base,
@@ -342,9 +375,6 @@ function driverFor(fixture) {
       post_condition: text('#state', 'Activated'),
     };
   }
-
-  const hand = INTERACTION[fixture.id];
-  if (hand) return { ...base, reached: 'interaction', ...hand };
 
   const html = fs.readFileSync(path.join(ROOT, fixture.path), 'utf8');
   const scripted = /<script/i.test(html);

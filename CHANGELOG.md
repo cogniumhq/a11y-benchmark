@@ -26,6 +26,13 @@ machine-readable manifest and schema versions are recorded with every release.
   navigation. The same destination is labelled “Payment” on one broken
   step and “Details” elsewhere. Pin the corpus revision when comparing
   results across this change.
+### Status-message fixtures
+
+- Seat correction, offline notice, save progress, chat reply, and booking
+  cancellation now produce a status after an interaction (#134). Each pair
+  exposes the same visible change, with a live status or log in its corrected
+  half. The harness drives all ten fixtures and checks that the message
+  appears only after the declared steps.
 
 ### Changed (markup, not ground truth)
 

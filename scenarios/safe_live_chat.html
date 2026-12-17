@@ -3,7 +3,7 @@
   WCAG: 4.1.3, 1.3.1
   journey: realtime
   input/AT most affected: sr-nvda, keyboard
-  role=log with polite announcement, and each message names its sender.
+  Sending a message appends the agent reply to a live log with a conversation label.
 -->
 <!doctype html>
 <html lang="en">
@@ -14,7 +14,21 @@
 <link rel="stylesheet" href="../fixture.css">
 </head>
 <body><main><h1>live_chat — correct</h1>
-<p>role=log with polite announcement, and each message names its sender.</p><hr><div id="log2" role="log" aria-live="polite" aria-label="Conversation">
+<p>Sending a message appends the agent reply to a live log with a conversation label.</p><hr><div id="chat-log" role="log" aria-label="Conversation">
 <p><strong>Agent:</strong> How can I help?</p></div>
-<label for="m2">Message</label><input id="m2"><button type="submit">Send</button>
+<label for="chat-message">Message</label><input id="chat-message">
+<button id="chat-send" type="button">Send</button>
+<script>
+document.getElementById('chat-send').addEventListener('click', () => {
+  const field = document.getElementById('chat-message');
+  const message = field.value.trim();
+  if (!message) return;
+  const sent = document.createElement('p');
+  sent.textContent = 'You: ' + message;
+  const reply = document.createElement('p');
+  reply.textContent = 'Agent: A reply arrived.';
+  document.getElementById('chat-log').append(sent, reply);
+  field.value = '';
+});
+</script>
 </main><footer><p><a href="../index.html">Back to the index</a></p></footer></body></html>

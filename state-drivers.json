@@ -2,7 +2,7 @@
   "$schema": "./schemas/state-drivers.schema.json",
   "format": "cognium-a11y-state-drivers",
   "format_version": "1.0.0",
-  "generated": "2026-12-12",
+  "generated": "2026-12-16",
   "policy": {
     "scope": "Every case declaring a non-default ui_state or an interaction / state-exploration method answers here. A case in the default state with no interaction method needs no declaration, and its absence is not a gap.",
     "evidence": "An `interaction` driver carries a post-condition that is false before its steps run and true after. A runner reports state_reached from that observable rather than assuming, so \"state never reached\" and \"state reached, defect missed\" stay distinct.",
@@ -396,15 +396,39 @@
       "case_id": "journey-destructive-broken",
       "path": "journeys/destructive/broken/index.html",
       "declared_state": "default",
-      "reached": "declared-steps",
-      "reason": "The walk is already enumerated in this case's own steps (3 pages); each page loads in its own right, so there is no single-page state to drive."
+      "reached": "interaction",
+      "steps": [
+        {
+          "action": "click",
+          "selector": "#cancel-booking"
+        }
+      ],
+      "post_condition": {
+        "kind": "text-matches",
+        "selector": "#cancel-status",
+        "pattern": "BA117 cancelled"
+      }
     },
     {
       "case_id": "journey-destructive-correct",
       "path": "journeys/destructive/correct/index.html",
       "declared_state": "default",
-      "reached": "declared-steps",
-      "reason": "The walk is already enumerated in this case's own steps (4 pages); each page loads in its own right, so there is no single-page state to drive."
+      "reached": "interaction",
+      "steps": [
+        {
+          "action": "click",
+          "selector": "#cancel-review"
+        },
+        {
+          "action": "click",
+          "selector": "#confirm-cancel button"
+        }
+      ],
+      "post_condition": {
+        "kind": "text-matches",
+        "selector": "#cancel-status",
+        "pattern": "BA117 cancelled"
+      }
     },
     {
       "case_id": "journey-navigate-broken",
@@ -576,8 +600,23 @@
       "case_id": "scenario-live_chat",
       "path": "scenarios/live_chat.html",
       "declared_state": "default",
-      "reached": "at-load",
-      "reason": "The page binds nothing to an event: its script runs once at load and cannot move it to another state. It renders exactly the state it declares, and an engine that loaded it saw that state."
+      "reached": "interaction",
+      "steps": [
+        {
+          "action": "fill",
+          "selector": "#chat-message",
+          "value": "Can you help with my seat?"
+        },
+        {
+          "action": "click",
+          "selector": "#chat-send"
+        }
+      ],
+      "post_condition": {
+        "kind": "text-matches",
+        "selector": "#chat-log",
+        "pattern": "Agent: A reply arrived"
+      }
     },
     {
       "case_id": "scenario-meaningful_sequence",
@@ -745,6 +784,28 @@
       }
     },
     {
+      "case_id": "scenario-safe_live_chat",
+      "path": "scenarios/safe_live_chat.html",
+      "declared_state": "default",
+      "reached": "interaction",
+      "steps": [
+        {
+          "action": "fill",
+          "selector": "#chat-message",
+          "value": "Can you help with my seat?"
+        },
+        {
+          "action": "click",
+          "selector": "#chat-send"
+        }
+      ],
+      "post_condition": {
+        "kind": "text-matches",
+        "selector": "#chat-log",
+        "pattern": "Agent: A reply arrived"
+      }
+    },
+    {
       "case_id": "scenario-safe_meaningful_sequence",
       "path": "scenarios/safe_meaningful_sequence.html",
       "declared_state": "default",
@@ -844,15 +905,35 @@
       "case_id": "state-busy",
       "path": "ui-states/busy.html",
       "declared_state": "busy",
-      "reached": "at-load",
-      "reason": "The page contains no script, so it renders exactly one state: the one it declares. There is nothing to drive, and an engine that loaded it saw the state the case is about."
+      "reached": "interaction",
+      "steps": [
+        {
+          "action": "click",
+          "selector": "#save-seat"
+        }
+      ],
+      "post_condition": {
+        "kind": "text-matches",
+        "selector": "#saving-status",
+        "pattern": "Saving your seat choice"
+      }
     },
     {
       "case_id": "state-corrected",
       "path": "ui-states/corrected.html",
       "declared_state": "corrected",
-      "reached": "at-load",
-      "reason": "The page binds nothing to an event: its script runs once at load and cannot move it to another state. It renders exactly the state it declares, and an engine that loaded it saw that state."
+      "reached": "interaction",
+      "steps": [
+        {
+          "action": "click",
+          "selector": "#apply-correction"
+        }
+      ],
+      "post_condition": {
+        "kind": "text-matches",
+        "selector": "#correction-status",
+        "pattern": "Seat 14A is valid"
+      }
     },
     {
       "case_id": "state-empty",
@@ -886,8 +967,18 @@
       "case_id": "state-offline",
       "path": "ui-states/offline.html",
       "declared_state": "offline",
-      "reached": "at-load",
-      "reason": "The page binds nothing to an event: its script runs once at load and cannot move it to another state. It renders exactly the state it declares, and an engine that loaded it saw that state."
+      "reached": "interaction",
+      "steps": [
+        {
+          "action": "click",
+          "selector": "#disconnect"
+        }
+      ],
+      "post_condition": {
+        "kind": "text-matches",
+        "selector": "#offline-status",
+        "pattern": "You are offline"
+      }
     },
     {
       "case_id": "state-permission-denied",
@@ -900,15 +991,35 @@
       "case_id": "state-safe_busy",
       "path": "ui-states/safe_busy.html",
       "declared_state": "busy",
-      "reached": "at-load",
-      "reason": "The page contains no script, so it renders exactly one state: the one it declares. There is nothing to drive, and an engine that loaded it saw the state the case is about."
+      "reached": "interaction",
+      "steps": [
+        {
+          "action": "click",
+          "selector": "#save-seat"
+        }
+      ],
+      "post_condition": {
+        "kind": "text-matches",
+        "selector": "#saving-status",
+        "pattern": "Saving your seat choice"
+      }
     },
     {
       "case_id": "state-safe_corrected",
       "path": "ui-states/safe_corrected.html",
       "declared_state": "corrected",
-      "reached": "at-load",
-      "reason": "The page contains no script, so it renders exactly one state: the one it declares. There is nothing to drive, and an engine that loaded it saw the state the case is about."
+      "reached": "interaction",
+      "steps": [
+        {
+          "action": "click",
+          "selector": "#apply-correction"
+        }
+      ],
+      "post_condition": {
+        "kind": "text-matches",
+        "selector": "#correction-status",
+        "pattern": "Seat 14A is valid"
+      }
     },
     {
       "case_id": "state-safe_empty",
@@ -942,8 +1053,18 @@
       "case_id": "state-safe_offline",
       "path": "ui-states/safe_offline.html",
       "declared_state": "offline",
-      "reached": "at-load",
-      "reason": "The page contains no script, so it renders exactly one state: the one it declares. There is nothing to drive, and an engine that loaded it saw the state the case is about."
+      "reached": "interaction",
+      "steps": [
+        {
+          "action": "click",
+          "selector": "#disconnect"
+        }
+      ],
+      "post_condition": {
+        "kind": "text-matches",
+        "selector": "#offline-status",
+        "pattern": "You are offline"
+      }
     },
     {
       "case_id": "state-safe_permission-denied",
