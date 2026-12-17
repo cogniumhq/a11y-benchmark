@@ -109,7 +109,7 @@ const JOURNEYS = [
     id: 'signin',
     label: 'Sign in',
     journey: 'auth-challenge',
-    sc: ['3.3.8', '3.3.1', '2.1.1'],
+    sc: ['3.3.8', '2.1.1'],
     defect: 'Authentication depends on a transcription puzzle — copying distorted '
       + 'characters — and the password field blocks paste, which breaks password managers. '
       + 'Both are 3.3.8 failures and both obstruct memory support, reading support and alternative input.',
