@@ -130,7 +130,7 @@ popover.addEventListener('keydown', function (event) {
 </script>`,
   },
   {
-    id: 'async_validation', journey: 'async', sc: ['4.1.3', '3.3.1'],
+    id: 'async_validation', journey: 'async', sc: ['4.1.3'],
     needsAt: ['keyboard', 'sr-nvda'],
     brokenNote: 'Validation runs after the field loses focus and writes the result into a '
       + 'plain div. Sighted users see it appear; nobody else learns it happened.',

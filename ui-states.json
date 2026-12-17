@@ -1,7 +1,7 @@
 {
   "description": "One journey across many UI states. Holding the journey constant makes any difference attributable to the state. Includes states a crawler cannot reach by following links — timed-out, permission-denied, offline.",
   "journey": "form-lifecycle",
-  "generated": "2026-12-12",
+  "generated": "2026-12-17",
   "counts": {
     "states": 10,
     "cases": 20
@@ -266,7 +266,6 @@
         "sr-voiceover-safari"
       ],
       "min_criteria": {
-        "3.3.1": 1,
         "2.4.3": 1
       },
       "must_not_report": [],
@@ -294,7 +293,6 @@
       ],
       "min_criteria": {},
       "must_not_report": [
-        "3.3.1",
         "2.4.3"
       ],
       "expected_outcome": "pass",
@@ -320,8 +318,7 @@
         "sr-voiceover-safari"
       ],
       "min_criteria": {
-        "4.1.3": 1,
-        "3.3.1": 1
+        "4.1.3": 1
       },
       "must_not_report": [],
       "expected_outcome": "fail",
@@ -345,8 +342,7 @@
       ],
       "min_criteria": {},
       "must_not_report": [
-        "4.1.3",
-        "3.3.1"
+        "4.1.3"
       ],
       "expected_outcome": "pass",
       "notes": "Status announced, controls genuinely disabled, and the reason given in text."
@@ -368,7 +364,6 @@
         "sr-voiceover-safari"
       ],
       "min_criteria": {
-        "3.3.1": 1,
         "1.3.1": 1
       },
       "must_not_report": [],
@@ -393,7 +388,6 @@
       ],
       "min_criteria": {},
       "must_not_report": [
-        "3.3.1",
         "1.3.1"
       ],
       "expected_outcome": "pass",

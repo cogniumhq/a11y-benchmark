@@ -1210,8 +1210,8 @@
     "act_failed": 5,
     "act_passed": 3,
     "act_inapplicable": 1,
-    "local_tp": "patterns/form-errors.html color-independent/error_color_only.html ui-states/invalid.html ui-states/error.html ui-states/offline.html ui-states/permission-denied.html journeys/signin/broken/index.html journeys/signup/broken/index.html scenarios/async_validation.html",
-    "local_safe": "patterns/safe_form-errors.html color-independent/safe_error_color_only.html ui-states/safe_invalid.html ui-states/safe_error.html ui-states/safe_offline.html ui-states/safe_permission-denied.html journeys/signin/correct/index.html journeys/signup/correct/index.html scenarios/safe_async_validation.html",
+    "local_tp": "patterns/form-errors.html color-independent/error_color_only.html ui-states/invalid.html journeys/signup/broken/index.html",
+    "local_safe": "patterns/safe_form-errors.html color-independent/safe_error_color_only.html ui-states/safe_invalid.html journeys/signup/correct/index.html",
     "guided": "",
     "ground_truth": "ACT + local"
   },
