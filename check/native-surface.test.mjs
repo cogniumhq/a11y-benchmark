@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { test } from 'node:test';
@@ -187,16 +188,22 @@ test('every shipped defect has a matched control', () => {
   }
 });
 
-test('the native artifacts are reproducible from the committed generator', () => {
-  const before = native.cases.map((row) => fs.readFileSync(path.join(ROOT, row.path)));
-  const run = spawnSync(process.execPath, [path.join(ROOT, 'native.mjs')], { encoding: 'utf8', cwd: ROOT });
+test('the native artifacts are reproducible from the committed generator', (t) => {
+  // The generator replaces native/ and native.json. Keep those writes away
+  // from the committed fixtures that other test files read in parallel.
+  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'a11y-native-'));
+  t.after(() => fs.rmSync(scratch, { recursive: true, force: true }));
+  const generator = path.join(scratch, 'native.mjs');
+  fs.copyFileSync(path.join(ROOT, 'native.mjs'), generator);
+  fs.copyFileSync(path.join(ROOT, 'pixel.png'), path.join(scratch, 'pixel.png'));
+
+  const run = spawnSync(process.execPath, [generator], { encoding: 'utf8', cwd: scratch });
   assert.equal(run.status, 0, run.stderr);
 
-  // Byte-identical, or the artifacts cannot be pinned by a manifest digest.
-  native.cases.forEach((row, index) => {
-    const after = fs.readFileSync(path.join(ROOT, row.path));
-    assert.equal(Buffer.compare(before[index], after), 0, `${row.id} is not byte-reproducible`);
-  });
+  for (const row of native.cases) {
+    const generated = fs.readFileSync(path.join(scratch, row.path));
+    assert.equal(Buffer.compare(readBytes(row.path), generated), 0, `${row.id} is not byte-reproducible`);
+  }
 });
 
 // --- PDF harness ------------------------------------------------------------
