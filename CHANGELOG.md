@@ -5,6 +5,11 @@ machine-readable manifest and schema versions are recorded with every release.
 
 ## Unreleased
 
+### Corrected ground truth
+
+- `color-chart_series_color_only` now routes WCAG 1.4.1 to human judgement
+  with an automated expectation of `cannot-tell` (#130). That moves one
+  required detection from automated recall to the human-judgement lane.
 ### Status-message fixtures
 
 - Seat correction, offline notice, save progress, chat reply, and booking
