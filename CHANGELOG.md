@@ -33,6 +33,12 @@ machine-readable manifest and schema versions are recorded with every release.
   exposes the same visible change, with a live status or log in its corrected
   half. The harness drives all ten fixtures and checks that the message
   appears only after the declared steps.
+### Focus-order fixtures
+
+- Remove six WCAG 2.4.3 assertions that did not exercise a disruptive focus
+  sequence (#135). The error-recovery pair now opens a recovery panel after
+  a failed save and demonstrates whether the next Tab reaches its primary
+  retry action. Pin and rebaseline comparisons when adopting this revision.
 
 ### Changed (markup, not ground truth)
 

@@ -13,9 +13,9 @@
       "label": "Non-visual operation",
       "group": "visual-presentation",
       "scenarios": 10,
-      "cases": 285,
-      "tp": 133,
-      "safe": 142,
+      "cases": 283,
+      "tp": 132,
+      "safe": 141,
       "maturity": "executable",
       "represented": true,
       "executable": true,
@@ -50,7 +50,6 @@
         "3.1.4",
         "3.2.1",
         "3.2.2",
-        "3.2.3",
         "3.3.1",
         "3.3.2",
         "3.3.3",
@@ -257,8 +256,6 @@
         "ui-states/safe_timed-out.html",
         "ui-states/busy.html",
         "ui-states/safe_busy.html",
-        "journeys/booking/broken/index.html",
-        "journeys/booking/correct/index.html",
         "journeys/signin/broken/index.html",
         "journeys/signin/correct/index.html",
         "journeys/destructive/broken/index.html",
@@ -851,9 +848,9 @@
       "label": "Text and tactile access",
       "group": "combined-access",
       "scenarios": 6,
-      "cases": 230,
-      "tp": 110,
-      "safe": 115,
+      "cases": 228,
+      "tp": 109,
+      "safe": 114,
       "maturity": "executable",
       "represented": true,
       "executable": true,
@@ -876,11 +873,9 @@
         "2.4.1",
         "2.4.3",
         "3.1.1",
-        "3.2.3",
         "3.3.1",
         "3.3.2",
         "3.3.4",
-        "3.3.7",
         "3.3.8",
         "4.1.2",
         "4.1.3"
@@ -1051,8 +1046,6 @@
         "ui-states/safe_timed-out.html",
         "ui-states/busy.html",
         "ui-states/safe_busy.html",
-        "journeys/booking/broken/index.html",
-        "journeys/booking/correct/index.html",
         "journeys/signin/broken/index.html",
         "journeys/signin/correct/index.html",
         "journeys/destructive/broken/index.html",
@@ -1123,9 +1116,9 @@
       "label": "Alternative input access",
       "group": "input-and-control",
       "scenarios": 8,
-      "cases": 197,
-      "tp": 99,
-      "safe": 97,
+      "cases": 193,
+      "tp": 97,
+      "safe": 95,
       "maturity": "executable",
       "represented": true,
       "executable": true,
@@ -1289,8 +1282,6 @@
         "color-independent/safe_selection_color_only.html",
         "ui-states/invalid.html",
         "ui-states/safe_invalid.html",
-        "ui-states/submitted.html",
-        "ui-states/safe_submitted.html",
         "ui-states/error.html",
         "ui-states/safe_error.html",
         "ui-states/timed-out.html",
@@ -1299,8 +1290,6 @@
         "journeys/booking/correct/index.html",
         "journeys/signin/broken/index.html",
         "journeys/signin/correct/index.html",
-        "journeys/destructive/broken/index.html",
-        "journeys/destructive/correct/index.html",
         "journeys/consent/broken/index.html",
         "journeys/consent/correct/index.html",
         "journeys/signup/broken/index.html",
@@ -1670,7 +1659,6 @@
         "2.2.5",
         "2.2.6",
         "2.4.1",
-        "2.4.3",
         "2.4.5",
         "3.2.3",
         "3.3.1",
@@ -1895,7 +1883,6 @@
         "2.2.6",
         "2.4.10",
         "2.4.2",
-        "2.4.3",
         "2.4.5",
         "2.4.8",
         "3.1.1",
@@ -2027,9 +2014,9 @@
       "label": "Focus and attention support",
       "group": "comprehension-and-task",
       "scenarios": 3,
-      "cases": 83,
-      "tp": 38,
-      "safe": 44,
+      "cases": 77,
+      "tp": 35,
+      "safe": 41,
       "maturity": "executable",
       "represented": true,
       "executable": true,
@@ -2056,9 +2043,7 @@
         "2.4.7",
         "3.2.1",
         "3.2.2",
-        "3.2.3",
         "3.3.4",
-        "3.3.7",
         "4.1.2",
         "4.1.3"
       ],
@@ -2088,8 +2073,6 @@
         "static/safe_focus_transparent_outline_with_ring.html",
         "static/focus_image_link_outline_removed.html",
         "static/focus_input_outline_removed.html",
-        "patterns/tabs.html",
-        "patterns/safe_tabs.html",
         "patterns/dialog.html",
         "patterns/safe_dialog.html",
         "patterns/alert.html",
@@ -2117,12 +2100,8 @@
         "ui-states/safe_timed-out.html",
         "ui-states/busy.html",
         "ui-states/safe_busy.html",
-        "journeys/booking/broken/index.html",
-        "journeys/booking/correct/index.html",
         "journeys/destructive/broken/index.html",
         "journeys/destructive/correct/index.html",
-        "journeys/consent/broken/index.html",
-        "journeys/consent/correct/index.html",
         "scenarios/keyboard_trap.html",
         "scenarios/safe_keyboard_trap.html",
         "scenarios/overlay_focus_trap.html",
@@ -2242,7 +2221,6 @@
         "1.4.12",
         "1.4.8",
         "2.1.1",
-        "2.4.3",
         "2.4.4",
         "2.4.6",
         "2.4.8",
@@ -2460,7 +2438,6 @@
         "2.2.6",
         "2.4.10",
         "2.4.2",
-        "2.4.3",
         "2.4.4",
         "2.4.5",
         "2.4.6",
@@ -3127,23 +3104,6 @@
       ]
     },
     {
-      "sc": "2.4.3",
-      "needs": [
-        "alternative-input",
-        "error-tolerant-pointer",
-        "focus-support",
-        "hands-free-switch",
-        "language-clarity",
-        "low-effort-interaction",
-        "memory-support",
-        "non-voice-alternative",
-        "nonvisual-access",
-        "task-guidance",
-        "text-and-tactile",
-        "visual-clarity"
-      ]
-    },
-    {
       "sc": "1.4.1",
       "needs": [
         "alternative-input",
@@ -3206,21 +3166,6 @@
       ]
     },
     {
-      "sc": "3.3.7",
-      "needs": [
-        "alternative-input",
-        "color-independent",
-        "focus-support",
-        "forgiving-interface",
-        "language-clarity",
-        "low-effort-interaction",
-        "memory-support",
-        "nonvisual-access",
-        "task-guidance",
-        "text-and-tactile"
-      ]
-    },
-    {
       "sc": "2.2.1",
       "needs": [
         "alternative-input",
@@ -3230,6 +3175,19 @@
         "memory-support",
         "nonvisual-access",
         "task-guidance",
+        "text-and-tactile",
+        "visual-clarity"
+      ]
+    },
+    {
+      "sc": "2.4.3",
+      "needs": [
+        "alternative-input",
+        "error-tolerant-pointer",
+        "focus-support",
+        "hands-free-switch",
+        "non-voice-alternative",
+        "nonvisual-access",
         "text-and-tactile",
         "visual-clarity"
       ]
@@ -3287,6 +3245,19 @@
       ]
     },
     {
+      "sc": "3.3.7",
+      "needs": [
+        "alternative-input",
+        "color-independent",
+        "forgiving-interface",
+        "language-clarity",
+        "low-effort-interaction",
+        "memory-support",
+        "nonvisual-access",
+        "task-guidance"
+      ]
+    },
+    {
       "sc": "3.3.8",
       "needs": [
         "alternative-input",
@@ -3321,18 +3292,6 @@
         "nonvisual-access",
         "task-guidance",
         "visual-clarity"
-      ]
-    },
-    {
-      "sc": "3.2.3",
-      "needs": [
-        "alternative-input",
-        "focus-support",
-        "low-effort-interaction",
-        "memory-support",
-        "nonvisual-access",
-        "task-guidance",
-        "text-and-tactile"
       ]
     },
     {
@@ -3519,6 +3478,15 @@
         "environmental-resilience",
         "focus-support",
         "nonvisual-access"
+      ]
+    },
+    {
+      "sc": "3.2.3",
+      "needs": [
+        "alternative-input",
+        "low-effort-interaction",
+        "memory-support",
+        "task-guidance"
       ]
     },
     {

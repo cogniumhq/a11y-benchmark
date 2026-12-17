@@ -714,8 +714,8 @@
     "act_failed": 0,
     "act_passed": 0,
     "act_inapplicable": 0,
-    "local_tp": "patterns/tabs.html patterns/dialog.html ui-states/submitted.html ui-states/error.html journeys/booking/broken/index.html journeys/destructive/broken/index.html journeys/consent/broken/index.html scenarios/overlay_focus_trap.html scenarios/infinite_scroll.html",
-    "local_safe": "keyboard/safe_roving_tabindex.html capture/link_heavy.html patterns/safe_tabs.html patterns/safe_dialog.html ui-states/safe_submitted.html ui-states/safe_error.html journeys/booking/correct/index.html journeys/destructive/correct/index.html journeys/consent/correct/index.html scenarios/safe_overlay_focus_trap.html scenarios/safe_infinite_scroll.html",
+    "local_tp": "ui-states/error.html scenarios/overlay_focus_trap.html scenarios/infinite_scroll.html",
+    "local_safe": "keyboard/safe_roving_tabindex.html capture/link_heavy.html ui-states/safe_error.html scenarios/safe_overlay_focus_trap.html scenarios/safe_infinite_scroll.html",
     "guided": "guided/focus_order_meaning.html",
     "ground_truth": "local only"
   },

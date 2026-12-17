@@ -111,7 +111,6 @@
       "path": "journeys/booking/broken/index.html",
       "mode": "tp",
       "declared_criteria": [
-        "2.4.3",
         "3.2.3",
         "3.3.4",
         "3.3.7"
@@ -138,7 +137,6 @@
       "path": "journeys/booking/correct/index.html",
       "mode": "safe",
       "declared_criteria": [
-        "2.4.3",
         "3.2.3",
         "3.3.4",
         "3.3.7"

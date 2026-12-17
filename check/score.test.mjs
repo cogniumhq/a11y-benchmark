@@ -51,9 +51,9 @@ test('scorer reports recall and false positives with explicit denominators', () 
   const assertions = manifestAssertionCount();
   assert.equal(recall.numerator, 4);
   assert.equal(recall.denominator, assertions);
-  assert.equal(recall.denominator_attempted, 8);
+  assert.equal(recall.denominator_attempted, 7);
   assert.equal(recall.rate, Number((4 / assertions).toFixed(6)));
-  assert.equal(recall.rate_of_attempted, 0.5);
+  assert.equal(recall.rate_of_attempted, Number((4 / 7).toFixed(6)));
 
   // The corrected control was wrongly reported for 2.1.1 but not for 4.1.2.
   assert.equal(falsePositive.count, 1);

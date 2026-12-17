@@ -142,6 +142,14 @@ const INTERACTION = {
   'journey-destructive-correct': statusAfter(
     [click('#cancel-review'), click('#confirm-cancel button')], '#cancel-status', 'BA117 cancelled',
   ),
+  'state-error': {
+    steps: [click('#save-seat')],
+    post_condition: { kind: 'present', selector: '#booking-error:not([hidden])' },
+  },
+  'state-safe_error': {
+    steps: [click('#save-seat')],
+    post_condition: { kind: 'present', selector: '#booking-error:not([hidden])' },
+  },
 
   // Client-side route. #view-settings is created by the router on the click
   // and does not exist at load; its URL, loaded directly, serves Trips.

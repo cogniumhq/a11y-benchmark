@@ -60,8 +60,9 @@ test('every decision cites a public source and names a reviewer', () => {
   }
 });
 
-test('every decision names a case and criterion the corpus actually asserts', () => {
-  for (const decision of adjudication.decisions) {
+test('every current decision names a case and criterion the corpus actually asserts', () => {
+  const { current } = partitionDecisions(adjudication, corpus);
+  for (const decision of current.values()) {
     const fixture = corpus.cases.get(decision.case_id);
     assert.ok(fixture, `${decision.case_id} is not in the corpus`);
     assert.ok(
@@ -117,8 +118,9 @@ test('a decision survives metadata changing on its own case', () => {
   });
 
   const { current, stale } = partitionDecisions(adjudication, moved);
-  assert.deepEqual(stale, [], 'metadata is not part of what the corpus asserts');
-  assert.equal(current.size, adjudication.decisions.length);
+  const baseline = partitionDecisions(adjudication, corpus);
+  assert.deepEqual(stale, baseline.stale, 'metadata is not part of what the corpus asserts');
+  assert.deepEqual(current, baseline.current);
 });
 
 test('a decision survives a sibling case in the same family changing', () => {
@@ -193,10 +195,17 @@ test('a decision for a case that no longer exists is reported, not silently drop
   assert.ok(stale.some((row) => row.stale_reason.includes('no longer exists')));
 });
 
-test('committed decisions are current against the committed corpus', () => {
+test('only superseded tab and dialog decisions expire against the committed corpus', () => {
   const { current, stale } = partitionDecisions(adjudication, corpus);
-  assert.deepEqual(stale, [], 'a committed decision must match the assertion it was reviewed against');
-  assert.equal(current.size, adjudication.decisions.length);
+  assert.deepEqual(stale.map((row) => `${row.case_id}|${row.criterion}`).sort(), [
+    'patterns-dialog|2.1.1',
+    'patterns-dialog|2.4.3',
+    'patterns-dialog|4.1.2',
+    'patterns-tabs|2.1.1',
+    'patterns-tabs|2.4.3',
+    'patterns-tabs|4.1.2',
+  ]);
+  assert.equal(current.size, adjudication.decisions.length - stale.length);
 });
 
 // --- undeclared findings expire by the same rule -----------------------------
@@ -228,20 +237,21 @@ test('a stale undeclared review is not counted as reviewed', () => {
   }
 });
 
-test('reviews of superseded dragging, chart and offline assertions stay expired', () => {
-  // Dragging lost 2.5.1 in #54. The chart moved to human judgement in #130.
-  // The offline contrast reviews predate the removal of its unrelated
-  // input-error assertion (#131). Each set retains the assertion digest the
-  // reviewer actually saw.
+test('superseded dragging, tabs, chart and offline reviews stay expired', () => {
+  // scenario-dragging_required lost 2.5.1 in #54, the chart moved to human
+  // judgement in #130, and the offline reviews predate the removal of its
+  // unrelated input-error assertion (#131). Each set is pinned at the ground
+  // truth the reviewer actually saw.
   const { stale } = partitionUndeclared(adjudication, corpus);
-  assert.deepEqual(stale.map((row) => row.case_id).sort(), [
-    'color-chart_series_color_only',
-    'color-chart_series_color_only',
-    'scenario-dragging_required',
-    'scenario-dragging_required',
-    'scenario-dragging_required',
-    'state-offline',
-    'state-offline',
+  assert.deepEqual(stale.map((row) => `${row.case_id}|${row.criterion}`).sort(), [
+    'color-chart_series_color_only|1.4.3',
+    'color-chart_series_color_only|1.4.6',
+    'patterns-tabs|1.3.1',
+    'scenario-dragging_required|2.1.1',
+    'scenario-dragging_required|2.4.7',
+    'scenario-dragging_required|3.2.1',
+    'state-offline|1.4.3',
+    'state-offline|1.4.6',
   ]);
 });
 
@@ -255,7 +265,7 @@ test('every live record pins the digest its case computes today', () => {
     // pinned at older ground truth so that it reads as stale.
     if (row.assertion_sha256 !== live) {
       assert.ok(
-        ['scenario-dragging_required', 'color-chart_series_color_only', 'state-offline'].includes(row.case_id),
+        ['patterns-dialog', 'patterns-tabs', 'scenario-dragging_required', 'color-chart_series_color_only', 'state-offline'].includes(row.case_id),
         `${row.case_id} unexpectedly has a stale review`,
       );
     }

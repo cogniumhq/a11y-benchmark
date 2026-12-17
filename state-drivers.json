@@ -988,8 +988,17 @@
       "case_id": "state-error",
       "path": "ui-states/error.html",
       "declared_state": "error",
-      "reached": "at-load",
-      "reason": "The page contains no script, so it renders exactly one state: the one it declares. There is nothing to drive, and an engine that loaded it saw the state the case is about."
+      "reached": "interaction",
+      "steps": [
+        {
+          "action": "click",
+          "selector": "#save-seat"
+        }
+      ],
+      "post_condition": {
+        "kind": "present",
+        "selector": "#booking-error:not([hidden])"
+      }
     },
     {
       "case_id": "state-invalid",
@@ -1074,8 +1083,17 @@
       "case_id": "state-safe_error",
       "path": "ui-states/safe_error.html",
       "declared_state": "error",
-      "reached": "at-load",
-      "reason": "The page binds nothing to an event: its script runs once at load and cannot move it to another state. It renders exactly the state it declares, and an engine that loaded it saw that state."
+      "reached": "interaction",
+      "steps": [
+        {
+          "action": "click",
+          "selector": "#save-seat"
+        }
+      ],
+      "post_condition": {
+        "kind": "present",
+        "selector": "#booking-error:not([hidden])"
+      }
     },
     {
       "case_id": "state-safe_invalid",
