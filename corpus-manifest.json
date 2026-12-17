@@ -6,7 +6,7 @@
     "id": "cogniumhq/a11y-benchmark",
     "default_branch": "master"
   },
-  "generated": "2026-12-13",
+  "generated": "2026-12-17",
   "counts": {
     "families": 16,
     "cases": 443
@@ -65,7 +65,7 @@
       "id": "color-independent",
       "file": "color-independent.json",
       "case_count": 16,
-      "content_sha256": "sha256:d8af74b84f3d8e4986d199895150f89aa8733acb9cb71b3be2963bcc248856a5"
+      "content_sha256": "sha256:637fedd111d2fc1fc01a22793c0453e6a483ff3dd7c5f37adbd41b6b39ca75ea"
     },
     {
       "id": "ui-states",

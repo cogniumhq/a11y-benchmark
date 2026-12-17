@@ -266,9 +266,9 @@
     "act_failed": 0,
     "act_passed": 0,
     "act_inapplicable": 0,
-    "local_tp": "static/link_in_text_colour_only.html color-independent/error_color_only.html color-independent/status_color_only.html color-independent/link_color_only.html color-independent/chart_series_color_only.html color-independent/selection_color_only.html color-independent/disabled_state.html color-independent/required_color_only.html scenarios/disabled_state.html",
+    "local_tp": "static/link_in_text_colour_only.html color-independent/error_color_only.html color-independent/status_color_only.html color-independent/link_color_only.html color-independent/selection_color_only.html color-independent/disabled_state.html color-independent/required_color_only.html scenarios/disabled_state.html",
     "local_safe": "static/safe_link_in_text_underlined.html static/safe_nav_links_no_underline.html color-independent/safe_error_color_only.html color-independent/safe_status_color_only.html color-independent/safe_link_color_only.html color-independent/safe_chart_series_color_only.html color-independent/safe_selection_color_only.html color-independent/safe_disabled_state.html color-independent/safe_required_color_only.html scenarios/forced_colors.html scenarios/safe_forced_colors.html scenarios/safe_disabled_state.html",
-    "guided": "",
+    "guided": "color-independent/chart_series_color_only.html",
     "ground_truth": "local only"
   },
   {
