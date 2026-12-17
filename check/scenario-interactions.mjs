@@ -126,6 +126,38 @@ try {
     await page.close();
   }
 
+  {
+    const page = await open('scenarios/infinite_scroll.html');
+    const originalTerms = await page.locator('#terms').elementHandle();
+    await originalTerms.evaluate((link) => {
+      link.addEventListener('focus', () => { link.dataset.receivedFocus = 'true'; }, { once: true });
+    });
+    assert.equal(await page.locator('#flights li').count(), 24);
+    await page.keyboard.press('Tab');
+    await page.locator('#flights li:nth-child(36)').waitFor();
+    assert.deepEqual(await originalTerms.evaluate((link) => [link.dataset.receivedFocus, link.isConnected]),
+      ['true', false], 'Tab focuses Terms before the scroll update replaces it');
+    assert.equal(await page.evaluate(() => document.activeElement === document.body), true,
+      'the scroll update drops keyboard focus when it replaces Terms');
+    assert.match(await page.locator('#flight-count').textContent(), /Showing 36 of 48 flights/);
+    assert.equal(await page.getByRole('status').count(), 0);
+    await page.close();
+  }
+
+  {
+    const page = await open('scenarios/safe_infinite_scroll.html');
+    await page.keyboard.press('Tab');
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'more-flights');
+    assert.equal(await page.locator('#flights li').count(), 24, 'scrolling leaves paging to the button');
+    await page.keyboard.press('Enter');
+    assert.equal(await page.locator('#flights li').count(), 36);
+    assert.match(await page.getByRole('status').textContent(), /Showing 36 of 48 flights/);
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'more-flights');
+    await page.keyboard.press('Tab');
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'terms');
+    await page.close();
+  }
+
   // #54: dragging really reorders; only the corrected page has a single-pointer path.
   for (const [file, singlePointer] of [['dragging_required', false], ['safe_dragging_required', true]]) {
     const page = await open(`scenarios/${file}.html`);
@@ -169,7 +201,7 @@ try {
     await page.close();
   }
 
-  console.log('9 scenario pairs passed browser interaction contracts');
+  console.log('10 scenario pairs passed browser interaction contracts');
 } finally {
   await browser.close();
 }
