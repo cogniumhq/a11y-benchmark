@@ -237,13 +237,16 @@ test('a stale undeclared review is not counted as reviewed', () => {
   }
 });
 
-test('superseded dragging and tabs reviews stay expired', () => {
+test('superseded dragging, tabs and chart reviews stay expired', () => {
   // scenario-dragging_required lost 2.5.1 from its ground truth when #54 gave
-  // its handles real listeners, so reviews made against the old pair must not
-  // be revalidated by the move to assertion digests. They are pinned at the
-  // ground truth the reviewer actually saw.
+  // its handles real listeners, and the chart moved to human judgement in #130,
+  // so reviews made against the old pairs must not be revalidated by the move
+  // to assertion digests. They are pinned at the ground truth the reviewer
+  // actually saw.
   const { stale } = partitionUndeclared(adjudication, corpus);
   assert.deepEqual(stale.map((row) => `${row.case_id}|${row.criterion}`).sort(), [
+    'color-chart_series_color_only|1.4.3',
+    'color-chart_series_color_only|1.4.6',
     'patterns-tabs|1.3.1',
     'scenario-dragging_required|2.1.1',
     'scenario-dragging_required|2.4.7',
@@ -261,7 +264,7 @@ test('every live record pins the digest its case computes today', () => {
     // pinned at older ground truth so that it reads as stale.
     if (row.assertion_sha256 !== live) {
       assert.ok(
-        ['patterns-dialog', 'patterns-tabs', 'scenario-dragging_required'].includes(row.case_id),
+        ['patterns-dialog', 'patterns-tabs', 'scenario-dragging_required', 'color-chart_series_color_only'].includes(row.case_id),
         `${row.case_id} unexpectedly has a stale review`,
       );
     }
@@ -357,7 +360,9 @@ test('every undeclared finding names a real pair and an undeclared criterion', (
   for (const row of adjudication.undeclared_findings) {
     const fixture = corpus.cases.get(row.case_id);
     assert.ok(fixture, `${row.case_id} is not in the corpus`);
-    assert.equal(fixture.mode, 'tp', `${row.case_id} is not a defect case`);
+    if (row.assertion_sha256 === assertionDigest(fixture)) {
+      assert.equal(fixture.mode, 'tp', `${row.case_id} is not a defect case`);
+    }
     assert.equal(
       Object.keys(fixture.min_criteria ?? {}).includes(row.criterion),
       false,

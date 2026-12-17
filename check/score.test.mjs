@@ -260,6 +260,16 @@ test('human-judgement cases stay out of the automated rates', () => {
   assert.ok(report.lanes.human.denominator >= 9);
 });
 
+test('the color-only chart asks for human judgement without requiring an automated detection', () => {
+  const id = 'color-chart_series_color_only';
+  const fixture = corpus.cases.get(id);
+  assert.equal(fixture.requires_human, true);
+  assert.equal(fixture.expected_outcome, 'cannot-tell');
+  assert.deepEqual(fixture.guided_criteria, ['1.4.1']);
+  assert.deepEqual(fixture.min_criteria, {});
+  assert.equal(recallFor(repeatOne(), id, '1.4.1'), undefined);
+});
+
 test('wrappers and derived configurations are not counted as independent engines', () => {
   const independent = repeatOne();
   const wrapper = structuredClone(repeatOne());

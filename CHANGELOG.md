@@ -5,6 +5,11 @@ machine-readable manifest and schema versions are recorded with every release.
 
 ## Unreleased
 
+### Corrected ground truth
+
+- `color-chart_series_color_only` now routes WCAG 1.4.1 to human judgement
+  with an automated expectation of `cannot-tell` (#130). That moves one
+  required detection from automated recall to the human-judgement lane.
 ### Focus-order fixtures
 
 - Remove six WCAG 2.4.3 assertions that did not exercise a disruptive focus
