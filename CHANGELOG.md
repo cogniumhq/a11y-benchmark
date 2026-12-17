@@ -18,6 +18,14 @@ machine-readable manifest and schema versions are recorded with every release.
   submission with an error message that fails to identify the input.
   Comparisons should pin the corpus revision: this correction removes five
   automated assertions and five corresponding corrected-control assertions.
+### Corrected journey evidence
+
+- Remove the WCAG 3.2.3 checkout assertion. Every step in the checkout
+  journey presents the repeated navigation in the same order (#138).
+- Make the WCAG 3.2.4 navigate defect observable in the recurring Steps
+  navigation. The same destination is labelled “Payment” on one broken
+  step and “Details” elsewhere. Pin the corpus revision when comparing
+  results across this change.
 
 ### Changed (markup, not ground truth)
 

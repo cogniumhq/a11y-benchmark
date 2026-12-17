@@ -41,7 +41,7 @@
       "id": "journeys",
       "file": "journeys.json",
       "case_count": 18,
-      "content_sha256": "sha256:f504e3a442b04496f01dac031acd5bbdb746d213b4e511af1ba51521752fd3cc"
+      "content_sha256": "sha256:2cdcf629e15d4e732867444f1e73ac424390c5c909fa5609e4e45b0d0b572ed6"
     },
     {
       "id": "scenarios",
