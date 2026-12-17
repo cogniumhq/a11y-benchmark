@@ -133,7 +133,7 @@ and a letter from A to F.</p>
 <script>document.getElementById('done').focus();</script>`,
   },
   {
-    id: 'error', sc: ['3.3.1', '2.4.3'],
+    id: 'error', sc: ['2.4.3'],
     brokenNote: 'A page-level failure rendered as a styled box. Not a landmark, not announced, '
       + 'focus left wherever it was, and no route to recovery.',
     broken: `<div style="border:2px solid #b00;padding:1rem">Something went wrong.</div>`,
@@ -146,14 +146,14 @@ and a letter from A to F.</p>
 <script>document.getElementById('e').focus();</script>`,
   },
   {
-    id: 'offline', sc: ['4.1.3', '3.3.1'],
+    id: 'offline', sc: ['4.1.3'],
     brokenNote: 'The simulated connection loss disables the form and writes an offline notice without announcing it.',
     broken: offlineSeat(false),
     correctNote: 'The same connection loss is reported through a live status region.',
     correct: offlineSeat(true),
   },
   {
-    id: 'permission-denied', sc: ['3.3.1', '1.3.1'],
+    id: 'permission-denied', sc: ['1.3.1'],
     brokenNote: 'Access refused with a bare code and no explanation of what is needed or who '
       + 'to ask. Hostile to everyone, and impossible to act on.',
     broken: `<div><p>403</p></div>`,
