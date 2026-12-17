@@ -228,15 +228,17 @@ test('a stale undeclared review is not counted as reviewed', () => {
   }
 });
 
-test('the three dragging reviews stay expired after migration', () => {
-  // scenario-dragging_required lost 2.5.1 from its ground truth when #54 gave
-  // its handles real listeners, so reviews made against the old pair must not
-  // be revalidated by the move to assertion digests. They are pinned at the
-  // ground truth the reviewer actually saw.
+test('reviews of superseded dragging and chart assertions stay expired', () => {
+  // Dragging lost 2.5.1 in #54. The chart moved to human judgement in #130.
+  // Both sets of reviews retain the assertion digest the reviewer actually saw.
   const { stale } = partitionUndeclared(adjudication, corpus);
-  const ids = new Set(stale.map((row) => row.case_id));
-  assert.deepEqual([...ids], ['scenario-dragging_required']);
-  assert.equal(stale.length, 3);
+  assert.deepEqual(stale.map((row) => row.case_id).sort(), [
+    'color-chart_series_color_only',
+    'color-chart_series_color_only',
+    'scenario-dragging_required',
+    'scenario-dragging_required',
+    'scenario-dragging_required',
+  ]);
 });
 
 test('every live record pins the digest its case computes today', () => {
@@ -248,7 +250,10 @@ test('every live record pins the digest its case computes today', () => {
     // Either it matches today (live) or it is one of the records deliberately
     // pinned at older ground truth so that it reads as stale.
     if (row.assertion_sha256 !== live) {
-      assert.equal(row.case_id, 'scenario-dragging_required');
+      assert.ok(
+        ['scenario-dragging_required', 'color-chart_series_color_only'].includes(row.case_id),
+        `${row.case_id} unexpectedly has a stale review`,
+      );
     }
   }
 });
@@ -342,7 +347,9 @@ test('every undeclared finding names a real pair and an undeclared criterion', (
   for (const row of adjudication.undeclared_findings) {
     const fixture = corpus.cases.get(row.case_id);
     assert.ok(fixture, `${row.case_id} is not in the corpus`);
-    assert.equal(fixture.mode, 'tp', `${row.case_id} is not a defect case`);
+    if (row.assertion_sha256 === assertionDigest(fixture)) {
+      assert.equal(fixture.mode, 'tp', `${row.case_id} is not a defect case`);
+    }
     assert.equal(
       Object.keys(fixture.min_criteria ?? {}).includes(row.criterion),
       false,

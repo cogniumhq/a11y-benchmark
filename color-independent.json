@@ -7,7 +7,7 @@
     "interactive-states",
     "placeholder-contrast"
   ],
-  "generated": "2026-12-14",
+  "generated": "2026-12-16",
   "counts": {
     "pairs": 8,
     "cases": 16
@@ -181,7 +181,7 @@
     },
     {
       "id": "color-chart_series_color_only",
-      "mode": "tp",
+      "mode": "guided",
       "path": "color-independent/chart_series_color_only.html",
       "color_check": "chart-series",
       "surface": "web",
@@ -200,11 +200,14 @@
         "nonvisual-access",
         "language-clarity"
       ],
-      "min_criteria": {
-        "1.4.1": 1
-      },
+      "min_criteria": {},
       "must_not_report": [],
-      "expected_outcome": "fail",
+      "expected_outcome": "cannot-tell",
+      "question": "Can a reader distinguish the chart series and match each series to its legend label without using colour?",
+      "guided_criteria": [
+        "1.4.1"
+      ],
+      "requires_human": true,
       "notes": "Two series separated only by hue, with a colour-keyed legend. Automation can flag the pattern; whether the series remain readable is a judgement call — this is a cannot-tell case, not an automatic fail."
     },
     {
