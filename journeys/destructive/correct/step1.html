@@ -20,8 +20,17 @@
 <h2>Cancel BA117?</h2>
 <p>Your seat 14A will be released and GBP 42.00 refunded in 5 working days. This cannot be
    undone after 24 hours.</p>
-<form action="step2.html"><button type="submit">Yes, cancel BA117</button></form>
+<form id="confirm-cancel" action="step2.html"><button type="submit">Yes, cancel BA117</button></form>
 <p><a href="index.html">Keep my booking</a></p>
+<p id="cancel-status" role="status"></p>
+<p id="cancel-undo" hidden><a href="index.html">Undo this cancellation</a> within 24 hours.</p>
+<script>
+document.getElementById('confirm-cancel').addEventListener('submit', (event) => {
+  event.preventDefault();
+  document.getElementById('cancel-status').textContent = 'BA117 cancelled.';
+  document.getElementById('cancel-undo').hidden = false;
+});
+</script>
 </main>
 </body>
 <script>document.getElementById('h').focus();</script>

@@ -615,9 +615,9 @@
       "label": "Colour-independent information",
       "group": "visual-presentation",
       "scenarios": 5,
-      "cases": 69,
-      "tp": 31,
-      "safe": 36,
+      "cases": 59,
+      "tp": 26,
+      "safe": 31,
       "maturity": "executable",
       "represented": true,
       "executable": true,
@@ -629,15 +629,11 @@
         "1.4.1",
         "1.4.11",
         "1.4.3",
-        "2.1.1",
-        "2.4.3",
         "3.3.1",
         "3.3.2",
         "3.3.4",
         "3.3.7",
-        "3.3.8",
-        "4.1.2",
-        "4.1.3"
+        "4.1.2"
       ],
       "fixtures": [
         "static/field_no_visible_label.html",
@@ -688,18 +684,8 @@
         "ui-states/safe_empty.html",
         "ui-states/invalid.html",
         "ui-states/safe_invalid.html",
-        "ui-states/error.html",
-        "ui-states/safe_error.html",
-        "ui-states/offline.html",
-        "ui-states/safe_offline.html",
-        "ui-states/permission-denied.html",
-        "ui-states/safe_permission-denied.html",
-        "journeys/signin/broken/index.html",
-        "journeys/signin/correct/index.html",
         "journeys/signup/broken/index.html",
         "journeys/signup/correct/index.html",
-        "scenarios/async_validation.html",
-        "scenarios/safe_async_validation.html",
         "scenarios/forced_colors.html",
         "scenarios/safe_forced_colors.html",
         "scenarios/icon_button_contrast.html",
@@ -1402,7 +1388,6 @@
         "2.5.6",
         "2.5.7",
         "2.5.8",
-        "3.3.1",
         "3.3.8",
         "4.1.2",
         "4.1.3"
@@ -1538,7 +1523,6 @@
         "2.5.4",
         "2.5.6",
         "2.5.7",
-        "3.3.1",
         "3.3.8",
         "4.1.2",
         "4.1.3"
@@ -2059,7 +2043,6 @@
         "2.4.7",
         "3.2.1",
         "3.2.2",
-        "3.3.1",
         "3.3.4",
         "4.1.2",
         "4.1.3"
@@ -2215,9 +2198,9 @@
       "label": "Language clarity",
       "group": "comprehension-and-task",
       "scenarios": 4,
-      "cases": 180,
-      "tp": 85,
-      "safe": 87,
+      "cases": 172,
+      "tp": 81,
+      "safe": 83,
       "maturity": "executable",
       "represented": true,
       "executable": true,
@@ -2238,7 +2221,6 @@
         "1.4.12",
         "1.4.8",
         "2.1.1",
-        "2.4.3",
         "2.4.4",
         "2.4.6",
         "2.4.8",
@@ -2251,7 +2233,6 @@
         "3.3.4",
         "3.3.5",
         "3.3.7",
-        "3.3.8",
         "4.1.2",
         "4.1.3"
       ],
@@ -2361,20 +2342,12 @@
         "ui-states/safe_empty.html",
         "ui-states/invalid.html",
         "ui-states/safe_invalid.html",
-        "ui-states/error.html",
-        "ui-states/safe_error.html",
-        "ui-states/offline.html",
-        "ui-states/safe_offline.html",
         "ui-states/permission-denied.html",
         "ui-states/safe_permission-denied.html",
-        "journeys/signin/broken/index.html",
-        "journeys/signin/correct/index.html",
         "journeys/consent/broken/index.html",
         "journeys/consent/correct/index.html",
         "journeys/signup/broken/index.html",
         "journeys/signup/correct/index.html",
-        "scenarios/async_validation.html",
-        "scenarios/safe_async_validation.html",
         "scenarios/data_dashboard.html",
         "scenarios/safe_data_dashboard.html",
         "scenarios/meaningful_sequence.html",
@@ -2443,9 +2416,9 @@
       "label": "Task guidance and recovery",
       "group": "comprehension-and-task",
       "scenarios": 5,
-      "cases": 189,
-      "tp": 87,
-      "safe": 101,
+      "cases": 183,
+      "tp": 84,
+      "safe": 98,
       "maturity": "executable",
       "represented": true,
       "executable": true,
@@ -2465,7 +2438,6 @@
         "2.2.6",
         "2.4.10",
         "2.4.2",
-        "2.4.3",
         "2.4.4",
         "2.4.5",
         "2.4.6",
@@ -2605,10 +2577,6 @@
         "ui-states/safe_empty.html",
         "ui-states/invalid.html",
         "ui-states/safe_invalid.html",
-        "ui-states/error.html",
-        "ui-states/safe_error.html",
-        "ui-states/offline.html",
-        "ui-states/safe_offline.html",
         "ui-states/permission-denied.html",
         "ui-states/safe_permission-denied.html",
         "ui-states/timed-out.html",
@@ -2625,8 +2593,6 @@
         "journeys/checkout/correct/index.html",
         "journeys/session/broken/index.html",
         "journeys/session/correct/index.html",
-        "scenarios/async_validation.html",
-        "scenarios/safe_async_validation.html",
         "scenarios/data_dashboard.html",
         "scenarios/safe_data_dashboard.html",
         "scenarios/live_chat.html",
@@ -3047,26 +3013,6 @@
   ],
   "shared_benefit": [
     {
-      "sc": "4.1.3",
-      "needs": [
-        "alternative-input",
-        "color-independent",
-        "environmental-resilience",
-        "error-tolerant-pointer",
-        "focus-support",
-        "forgiving-interface",
-        "hands-free-switch",
-        "language-clarity",
-        "low-effort-interaction",
-        "memory-support",
-        "non-voice-alternative",
-        "nonvisual-access",
-        "task-guidance",
-        "text-and-tactile",
-        "visual-clarity"
-      ]
-    },
-    {
       "sc": "1.3.1",
       "needs": [
         "alternative-input",
@@ -3086,34 +3032,16 @@
       ]
     },
     {
-      "sc": "3.3.1",
+      "sc": "4.1.3",
       "needs": [
         "alternative-input",
-        "color-independent",
-        "contrast-adaptation",
-        "error-tolerant-pointer",
-        "focus-support",
-        "hands-free-switch",
-        "language-clarity",
-        "low-effort-interaction",
-        "memory-support",
-        "non-voice-alternative",
-        "nonvisual-access",
-        "task-guidance",
-        "text-and-tactile",
-        "visual-clarity"
-      ]
-    },
-    {
-      "sc": "2.1.1",
-      "needs": [
-        "alternative-input",
-        "color-independent",
         "environmental-resilience",
         "error-tolerant-pointer",
         "focus-support",
+        "forgiving-interface",
         "hands-free-switch",
         "language-clarity",
+        "low-effort-interaction",
         "memory-support",
         "non-voice-alternative",
         "nonvisual-access",
@@ -3159,14 +3087,15 @@
       ]
     },
     {
-      "sc": "2.4.3",
+      "sc": "2.1.1",
       "needs": [
         "alternative-input",
-        "color-independent",
+        "environmental-resilience",
         "error-tolerant-pointer",
         "focus-support",
         "hands-free-switch",
         "language-clarity",
+        "memory-support",
         "non-voice-alternative",
         "nonvisual-access",
         "task-guidance",
@@ -3182,6 +3111,22 @@
         "contrast-adaptation",
         "forgiving-interface",
         "language-clarity",
+        "memory-support",
+        "non-voice-alternative",
+        "nonvisual-access",
+        "task-guidance",
+        "text-and-tactile",
+        "visual-clarity"
+      ]
+    },
+    {
+      "sc": "3.3.1",
+      "needs": [
+        "alternative-input",
+        "color-independent",
+        "contrast-adaptation",
+        "language-clarity",
+        "low-effort-interaction",
         "memory-support",
         "non-voice-alternative",
         "nonvisual-access",
@@ -3221,21 +3166,6 @@
       ]
     },
     {
-      "sc": "3.3.8",
-      "needs": [
-        "alternative-input",
-        "color-independent",
-        "error-tolerant-pointer",
-        "hands-free-switch",
-        "language-clarity",
-        "memory-support",
-        "non-voice-alternative",
-        "nonvisual-access",
-        "task-guidance",
-        "text-and-tactile"
-      ]
-    },
-    {
       "sc": "2.2.1",
       "needs": [
         "alternative-input",
@@ -3245,6 +3175,19 @@
         "memory-support",
         "nonvisual-access",
         "task-guidance",
+        "text-and-tactile",
+        "visual-clarity"
+      ]
+    },
+    {
+      "sc": "2.4.3",
+      "needs": [
+        "alternative-input",
+        "error-tolerant-pointer",
+        "focus-support",
+        "hands-free-switch",
+        "non-voice-alternative",
+        "nonvisual-access",
         "text-and-tactile",
         "visual-clarity"
       ]
@@ -3312,6 +3255,19 @@
         "memory-support",
         "nonvisual-access",
         "task-guidance"
+      ]
+    },
+    {
+      "sc": "3.3.8",
+      "needs": [
+        "alternative-input",
+        "error-tolerant-pointer",
+        "hands-free-switch",
+        "memory-support",
+        "non-voice-alternative",
+        "nonvisual-access",
+        "task-guidance",
+        "text-and-tactile"
       ]
     },
     {

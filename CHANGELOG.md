@@ -10,6 +10,29 @@ machine-readable manifest and schema versions are recorded with every release.
 - `color-chart_series_color_only` now routes WCAG 1.4.1 to human judgement
   with an automated expectation of `cannot-tell` (#130). That moves one
   required detection from automated recall to the human-judgement lane.
+- Remove five WCAG 3.3.1 assertions from the service-error, offline,
+  permission-denied, asynchronous promo-code, and sign-in pairs (#131).
+  The fixtures exercise service failures, a successful validation, and
+  authentication barriers. WCAG 3.3.1 applies when an input error is
+  automatically detected. The signup journey still tests a rejected
+  submission with an error message that fails to identify the input.
+  Comparisons should pin the corpus revision: this correction removes five
+  automated assertions and five corresponding corrected-control assertions.
+### Corrected journey evidence
+
+- Remove the WCAG 3.2.3 checkout assertion. Every step in the checkout
+  journey presents the repeated navigation in the same order (#138).
+- Make the WCAG 3.2.4 navigate defect observable in the recurring Steps
+  navigation. The same destination is labelled “Payment” on one broken
+  step and “Details” elsewhere. Pin the corpus revision when comparing
+  results across this change.
+### Status-message fixtures
+
+- Seat correction, offline notice, save progress, chat reply, and booking
+  cancellation now produce a status after an interaction (#134). Each pair
+  exposes the same visible change, with a live status or log in its corrected
+  half. The harness drives all ten fixtures and checks that the message
+  appears only after the declared steps.
 ### Focus-order fixtures
 
 - Remove six WCAG 2.4.3 assertions that did not exercise a disruptive focus

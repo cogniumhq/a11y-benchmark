@@ -66,6 +66,20 @@
         "2.1.1",
         "4.1.2"
       ],
+      "review_criteria": [
+        "2.1.1"
+      ],
+      "review": [
+        {
+          "criterion": "2.1.1",
+          "needs_person": false,
+          "items": 0,
+          "records": 1,
+          "rules": [
+            "AX-11/2.1.1"
+          ]
+        }
+      ],
       "findings": [
         {
           "rule": "AX-10/2.1.1",
@@ -88,6 +102,8 @@
       "automated_findings": 0,
       "manual_review_items": 0,
       "found_criteria": [],
+      "review_criteria": [],
+      "review": [],
       "findings": []
     },
     {
@@ -104,6 +120,8 @@
       "found_criteria": [
         "2.4.3"
       ],
+      "review_criteria": [],
+      "review": [],
       "findings": [
         {
           "rule": "AX-08/2.4.3",
@@ -126,6 +144,8 @@
       "automated_findings": 0,
       "manual_review_items": 0,
       "found_criteria": [],
+      "review_criteria": [],
+      "review": [],
       "findings": []
     }
   ]

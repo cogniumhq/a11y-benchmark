@@ -237,12 +237,11 @@ test('a stale undeclared review is not counted as reviewed', () => {
   }
 });
 
-test('superseded dragging, tabs and chart reviews stay expired', () => {
-  // scenario-dragging_required lost 2.5.1 from its ground truth when #54 gave
-  // its handles real listeners, and the chart moved to human judgement in #130,
-  // so reviews made against the old pairs must not be revalidated by the move
-  // to assertion digests. They are pinned at the ground truth the reviewer
-  // actually saw.
+test('superseded dragging, tabs, chart and offline reviews stay expired', () => {
+  // scenario-dragging_required lost 2.5.1 in #54, the chart moved to human
+  // judgement in #130, and the offline reviews predate the removal of its
+  // unrelated input-error assertion (#131). Each set is pinned at the ground
+  // truth the reviewer actually saw.
   const { stale } = partitionUndeclared(adjudication, corpus);
   assert.deepEqual(stale.map((row) => `${row.case_id}|${row.criterion}`).sort(), [
     'color-chart_series_color_only|1.4.3',
@@ -251,6 +250,8 @@ test('superseded dragging, tabs and chart reviews stay expired', () => {
     'scenario-dragging_required|2.1.1',
     'scenario-dragging_required|2.4.7',
     'scenario-dragging_required|3.2.1',
+    'state-offline|1.4.3',
+    'state-offline|1.4.6',
   ]);
 });
 
@@ -264,7 +265,7 @@ test('every live record pins the digest its case computes today', () => {
     // pinned at older ground truth so that it reads as stale.
     if (row.assertion_sha256 !== live) {
       assert.ok(
-        ['patterns-dialog', 'patterns-tabs', 'scenario-dragging_required', 'color-chart_series_color_only'].includes(row.case_id),
+        ['patterns-dialog', 'patterns-tabs', 'scenario-dragging_required', 'color-chart_series_color_only', 'state-offline'].includes(row.case_id),
         `${row.case_id} unexpectedly has a stale review`,
       );
     }
