@@ -1,10 +1,11 @@
 // Lane variants of the comparison runner (comparison/lanes.mjs; techspec G-91 BM-18, BM-19).
 //
 // Three things are pinned here:
-//   1. the default lane, `latest-browser-served`, is unchanged: its inputs keep their
-//      bytes, and its export and snapshot are byte for byte what the runner wrote before
-//      variants existed (expected-*-default.json were written by the master-branch code
-//      at dd0ff19 on these fixtures);
+//   1. the default lane, `latest-browser-served`, changes only where its method says so:
+//      its inputs keep their bytes, and since #108 it scans at exploration depth 1, so its
+//      export differs from what the runner wrote before variants existed by the recorded
+//      depth (`explore`, `source_view`) and nothing else (expected-*-default.json were
+//      written by the master-branch code at dd0ff19 on these fixtures, at depth 0);
 //   2. each variant writes only under its own lane name and says it is a variant;
 //   3. nothing pools a variant's rows into the default lane: not the runner, not the
 //      merge, not the diff and not the scorer.
@@ -141,12 +142,17 @@ test('the default lane\'s pinned inputs keep their bytes', () => {
   });
 });
 
-test('the default lane\'s Cognium export is byte-identical to the importer before variants', async () => {
+test('the default lane\'s Cognium export differs from the importer before variants only by its depth', async () => {
   const { exported, text } = await exportFor(DEFAULT_LANE);
-  const expected = fs.readFileSync(path.join(FIXTURE, 'expected-export-default.json'), 'utf8');
-  assert.equal(text.replaceAll(commit, '<fixture-commit>'), expected);
   assert.equal('lane' in exported, false);
-  assert.equal('explore' in exported, false);
+  assert.deepEqual(exported.explore, { depth: 1, recorded_by: 'report.json `explore`' });
+  assert.equal(exported.source_view, 'all declared comparison pages, as built in the browser, with state exploration depth 1');
+  // put the depth-0 method back and the bytes are the pre-variant export's
+  const before = JSON.parse(text);
+  delete before.explore;
+  before.source_view = 'all declared comparison pages, as built in the browser';
+  const expected = fs.readFileSync(path.join(FIXTURE, 'expected-export-default.json'), 'utf8');
+  assert.equal(json(before).replaceAll(commit, '<fixture-commit>'), expected);
 });
 
 test('the default lane\'s snapshot is byte-identical to the runner before variants', () => {
@@ -161,9 +167,26 @@ test('the default lane writes where it always has', () => {
   assert.equal(laneOfDocument(read('expected-snapshot-default.json')), DEFAULT_LANE);
 });
 
-test('the default lane refuses a report made with state exploration', async () => {
-  await assert.rejects(exportFor(DEFAULT_LANE, (report) => ({ ...report, explore: 2 })),
-    /belongs to a variant lane, not latest-browser-served/);
+test('the default lane scans at depth 1 and refuses a report that records any other depth', async () => {
+  assert.equal(LANES[DEFAULT_LANE].explore, 1);
+  assert.match(LANES[DEFAULT_LANE].method, /depth 1/);
+  const depth0 = (report) => { const copy = { ...report }; delete copy.explore; return copy; };
+  await assert.rejects(exportFor(DEFAULT_LANE, depth0),
+    /latest-browser-served needs a report that records state exploration depth 1; this one records none/);
+  await assert.rejects(exportFor(DEFAULT_LANE, (report) => ({ ...report, explore: 0 })), /this one records 0/);
+  await assert.rejects(exportFor(DEFAULT_LANE, (report) => ({ ...report, explore: 2 })), /this one records 2/);
+});
+
+test('the default lane\'s snapshot of a depth-1 export says it explored, and nothing else moves', async () => {
+  const { exported } = await exportFor(DEFAULT_LANE);
+  const snapshot = snapshotOf(placeholder(exported), DEFAULT_LANE);
+  const reference = read('expected-snapshot-default.json');
+  assert.equal('lane' in snapshot, false);
+  assert.deepEqual(snapshot.tools.cognium.source.explore, { depth: 1, recorded_by: 'report.json `explore`' });
+  assert.match(snapshot.tools.cognium.source.view, /state exploration depth 1$/);
+  delete snapshot.tools.cognium.source.explore;
+  snapshot.tools.cognium.source.view = reference.tools.cognium.source.view;
+  assert.equal(json(snapshot), json(reference));
 });
 
 // ------------------------------------------------------------------ 2. each variant under its own name
@@ -196,7 +219,7 @@ test('explore-2 has the default lane\'s pin, pages and subject, and a depth the 
   assert.equal(lane.suite, DEFAULT_LANE);
   assert.equal(lane.subject, LANES[DEFAULT_LANE].subject);
   assert.equal(lane.explore, 2);
-  await assert.rejects(exportFor(EXPLORE), /records state exploration depth 2; this one records none/);
+  await assert.rejects(exportFor(EXPLORE), /records state exploration depth 2; this one records 1/);
   await assert.rejects(exportFor(EXPLORE, (report) => ({ ...report, explore: true })), /this one records true/);
 });
 
@@ -205,11 +228,12 @@ test('explore-1 has the default lane\'s pin, pages and subject, and requires dep
   assert.equal(lane.suite, DEFAULT_LANE);
   assert.equal(lane.subject, LANES[DEFAULT_LANE].subject);
   assert.equal(lane.explore, 1);
-  await assert.rejects(exportFor(EXPLORE1), /records state exploration depth 1; this one records none/);
+  assert.match(lane.redundant_since, /latest-browser-served scans at depth 1/);
+  await assert.rejects(exportFor(EXPLORE1, (report) => ({ ...report, explore: 0 })), /records state exploration depth 1; this one records 0/);
   await assert.rejects(exportFor(EXPLORE1, (report) => ({ ...report, explore: 2 })), /this one records 2/);
 });
 
-test('explore-1 folds state anchors onto their case page, while the default lane ignores them', async () => {
+test('explore-1 and the default lane both fold state anchors onto their case page', async () => {
   const addStateFinding = (graph) => ({
     ...graph,
     nodes: [...graph.nodes, {
@@ -225,7 +249,7 @@ test('explore-1 folds state anchors onto their case page, while the default lane
 
   const plain = await exportFor(DEFAULT_LANE, undefined, addStateFinding);
   assert.equal(plain.exported.cases.find(({ id }) => id === 'keyboard-div_button')
-    .findings.some(({ rule }) => rule === 'AX-99/2.1.1'), false);
+    .findings.some(({ rule }) => rule === 'AX-99/2.1.1'), true);
 });
 
 test('explore-2 writes a labelled export and snapshot that differ from the default only where they say so', async () => {

@@ -7,6 +7,9 @@
 // records WHICH CRITERION each review sits under, not just how many there were on the page
 // (cogniumhq/conformis#2026). Everything else in it is still byte for byte what the importer
 // wrote before `beyondClaim`.
+//
+// And once more for #108: the lane of record scans at exploration depth 1, so the fixture
+// report records `explore: 1` and the export says so (`explore`, `source_view`). No row moved.
 
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
