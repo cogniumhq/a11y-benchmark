@@ -15,6 +15,14 @@ machine-readable manifest and schema versions are recorded with every release.
   Earlier bundles of this lane were scanned at depth 0. The direct tools are
   unchanged. The `latest-browser-served-explore-1` variant is now redundant and
   is kept only so exports already made under that name stay readable.
+- The published lane also scans each of its 18 journey cases as its own
+  subject over the case's declared `steps` pages (the journey-pages variant's
+  subjects, no exploration, no flows), and `import-cognium.mjs --journeys`
+  credits each journey case with what its subject found. The case list and
+  denominator are unchanged: a journey case's row is the union of both scans,
+  so a corrected twin is clean only if neither flags it. The subject's own
+  result is kept under `journey_pages`. The direct tools do not scan the
+  journey subjects.
 
 ### Corrected ground truth
 

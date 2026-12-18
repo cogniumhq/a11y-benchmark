@@ -20,6 +20,7 @@ corpus asserts, and a tool's output never changes a case's expected result.
 | Adapter configuration and native-rule-to-WCAG mapping | `run.mjs`, summarized per tool in `pins.json` |
 | Cognium Conformis subject | `cognium/latest-browser-served-subject.yaml`: the 214 entry pages, no flows |
 | Cognium Conformis exploration depth | `lanes.mjs` (`explore: 1`): the lane scans with `--explore`, and the importer refuses a report that does not record `explore: 1` |
+| Cognium Conformis journey subjects | `lanes.mjs` (`journeys`) and `cognium/journey-pages/<case id>.yaml`: each journey case also scanned as its own subject, no exploration, no flows |
 | Cognium Conformis revision | `pins.json` (`28f9e14d…`, packs `a11y/html@1.2.1` + `tech/html-aria@1.2.1`, browser driver 0.9.13) |
 
 ## What is recorded, not pinned
@@ -50,8 +51,12 @@ node comparison/run.mjs --fixture-root <corpus> --out out/direct \
 node <corpus>/serve.mjs --host 127.0.0.1 --port 4173 &
 npm run a11y:site -- --subject <this repo>/comparison/cognium/latest-browser-served-subject.yaml \
   --live --explore --out out/cognium-report            # inside cogniumhq/conformis
+for subject in <this repo>/comparison/cognium/journey-pages/*.yaml; do
+  npm run a11y:site -- --subject "$subject" --live \
+    --out "out/journey-reports/$(basename "$subject" .yaml)"   # inside cogniumhq/conformis
+done
 node comparison/import-cognium.mjs --source out/cognium-report --fixture-root <corpus> \
-  --out out/cognium-export.json --conformis-revision <commit>
+  --journeys out/journey-reports --out out/cognium-export.json --conformis-revision <commit>
 node comparison/run.mjs --fixture-root <corpus> --out out/cognium \
   --tools cognium --cognium-export out/cognium-export.json
 ```
@@ -66,6 +71,23 @@ does the snapshot (`tools.cognium.source.explore`), so a bundle states its
 depth. Bundles of this lane published before this change were scanned at depth
 0 and their exports carry no `explore`. Depth 2 measured no gain over depth 1 on
 this lane. The direct tools have no such setting and run as before.
+
+**Journey subjects.** A journey case's defect lives in the relationship between
+its `steps` pages (repeated navigation, consistent help, multiple ways), which
+the one-site scan of 214 entry pages cannot attribute to the case. So the lane
+also scans each of its 18 journey cases as its own subject over the case's
+declared `steps` pages — the subjects of the journey-pages variant, with no
+exploration and no flows, and the broken and corrected halves never pooled —
+and `import-cognium.mjs --journeys <dir>` credits each case with what its own
+subject found. A journey case is one of the 214 whatever scanned it, so the
+case list and the denominator do not move. Its row is the union of the two
+scans: a known defect is detected if either scan reports a declared criterion,
+and a corrected twin is clean only if neither reports one it must not. The row
+keeps the subject's own result under `journey_pages` (`credited` lists the
+criteria only the subject found), and the export and snapshot list the subjects.
+The journey reports must come from the same product version and browser build
+as the one-site report, and the import refuses the lane without them. The
+direct tools are not run on the journey subjects.
 
 `import-cognium.mjs` reads the report's A/AA view (`nodes`, `witnesses`) into
 `cases`. AAA candidates the subject did not adopt are in the report's separate
@@ -134,10 +156,10 @@ are defined in [`lanes.mjs`](lanes.mjs) (`node comparison/lanes.mjs list`).
 
 | Lane | What changes | Pages | Subject |
 |---|---|---|---|
-| `latest-browser-served` | nothing: the published lane (state exploration depth 1 since #108) | 214 | `cognium/latest-browser-served-subject.yaml` |
+| `latest-browser-served` | nothing: the published lane (state exploration depth 1 since #108; journey cases also credited from their own subjects) | 214 | `cognium/latest-browser-served-subject.yaml`, plus `cognium/journey-pages/<case id>.yaml` |
 | `latest-browser-served-explore-1` | state exploration depth 1 (`--explore`); **redundant**, the published lane now runs at this depth, kept so exports already made under this name stay readable | the same 214, same order | the same subject |
 | `latest-browser-served-explore-2` | state exploration depth 2 (`--explore=2`) | the same 214, same order | the same subject |
-| `latest-browser-served-journey-pages` | each journey case is its own subject over its declared `steps` pages | the lane's 18 journey cases | `cognium/journey-pages/<case id>.yaml`, one per case |
+| `latest-browser-served-journey-pages` | each journey case is its own subject over its declared `steps` pages; the published lane credits the same subjects, and this variant is those subjects alone | the lane's 18 journey cases | `cognium/journey-pages/<case id>.yaml`, one per case |
 
 ```sh
 # explore-1: the same subject, scanned at depth 1

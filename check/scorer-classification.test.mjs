@@ -134,9 +134,14 @@ function reportDir() {
 
 async function exportAgainst(fixtureRoot) {
   const source = reportDir();
+  // the lane of record credits its journey cases from their own subjects (lanes.mjs `journeys`)
+  const journeys = path.join(tmp(), 'journey-reports');
+  fs.cpSync(path.join(LANES_FIXTURE, 'journeys'), journeys, { recursive: true });
+  fs.rmSync(path.join(journeys, 'suite.json'));
   return importCognium({
     source, fixtureRoot, suite: readJson(path.join(LANES_FIXTURE, 'suite.json')),
     output: path.join(source, 'out', 'export.json'),
+    journeys, journeySuite: readJson(path.join(LANES_FIXTURE, 'journeys', 'suite.json')),
   });
 }
 
@@ -150,7 +155,9 @@ test('the importer reads each row\'s classification from the corpus at --fixture
   // and the rest of the export is unmoved
   const unchanged = mine.cases.find((row) => row.id === 'journey-booking-broken');
   assert.equal(unchanged.mode, 'tp');
-  assert.deepEqual(unchanged.found_criteria, ['2.4.3']);
+  // 2.4.3 from the one-site scan, 3.2.3 and 3.3.7 credited from the journey's own subject
+  assert.deepEqual(unchanged.found_criteria, ['2.4.3', '3.2.3', '3.3.7']);
+  assert.deepEqual(unchanged.journey_pages.credited, ['3.2.3', '3.3.7']);
 });
 
 // ------------------------------------------------------------------ 2. the disagreement path

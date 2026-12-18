@@ -113,17 +113,18 @@ export function journeyRow(testCase, graph) {
   };
 }
 
-export async function importCogniumJourneys({ source, fixtureRoot, suite, output, conformisRevision = null }) {
-  const lane = laneByName(JOURNEY_LANE);
-  assert.equal(suite.name, lane.suite, `the journey-pages lane reads suite ${lane.suite}`);
-  assertVariantPath(output, lane.name);
-  assert.ok(fs.existsSync(path.join(fixtureRoot, 'fixture-families.mjs')), 'fixture checkout is missing');
-  const { loadFixtureCases } = await import(pathToFileURL(path.join(fixtureRoot, 'fixture-families.mjs')).href);
-  const cases = journeyCases(loadFixtureCases(fixtureRoot), suite);
-  const sourceDir = path.resolve(source);
-
+/**
+ * Read and check one report per journey case under `sourceDir/<case id>/`. Shared by this
+ * variant's import and by the lane of record, which credits these subjects case by case
+ * (import-cognium.mjs `--journeys`). Refuses what the variant always refused: a missing case,
+ * a report of another subject, run errors, page-build failures, capture misses, non-reproduced
+ * pages, records outside the proofgraph, flows, state exploration, and two product versions or
+ * browser builds in one run.
+ */
+export function readJourneyReports(sourceDir, cases) {
   const subjects = [];
   const rows = [];
+  const reports = [];
   let first = null;
   for (const testCase of cases) {
     const dir = path.join(sourceDir, testCase.id);
@@ -138,7 +139,7 @@ export async function importCogniumJourneys({ source, fixtureRoot, suite, output
     assert.equal(report.hydration?.reproduced, report.hydration?.pages, `${testCase.id}: Cognium report has non-reproducible pages`);
     assert.ok(report.hydration?.pages >= testCase.steps.length, `${testCase.id}: the report built fewer pages than the case declares steps`);
     assert.equal(report.flows?.count ?? 0, 0, `${testCase.id}: this lane declares no flows; the report ran some`);
-    assert.ok(!report.explore, `${testCase.id}: this lane runs without state exploration; the report used it`);
+    assert.ok(!report.explore, `${testCase.id}: the journey subjects run without state exploration; the report used it`);
     const lock = report['derived-from']?.lock || {};
     if (first) {
       assert.deepEqual(lock, first.lock, `${testCase.id}: another Conformis lock than ${cases[0].id}; one lane run is one product version`);
@@ -148,6 +149,7 @@ export async function importCogniumJourneys({ source, fixtureRoot, suite, output
     }
     const graphBytes = allPagesGraph(dir, report);
     rows.push(journeyRow(testCase, JSON.parse(graphBytes)));
+    reports.push(report);
     subjects.push({
       case: testCase.id,
       subject: subjectId,
@@ -158,10 +160,36 @@ export async function importCogniumJourneys({ source, fixtureRoot, suite, output
       source_artifact_sha256: sha256(graphBytes),
     });
   }
+  assert.ok(first, 'no journey case to read');
+  return { rows, subjects, reports, first };
+}
 
-  const sum = (key) => subjects.reduce((n, item) => n + item[key], 0);
+/** What a run of the journey subjects built and refused, summed over its subjects. */
+export function journeyCapture(cases, subjects, reports) {
+  const pages = subjects.reduce((n, item) => n + item.pages, 0);
+  const steps = cases.reduce((n, testCase) => n + testCase.steps.length, 0);
+  return {
+    digest: subjects.map((item) => item.digest),
+    subjects: subjects.length,
+    fixture_pages: steps,
+    hydrated_pages: pages,
+    support_pages: Math.max(0, pages - steps),
+    capture_misses: reports.reduce((n, report) => n + report.hydration['capture-misses'], 0),
+    reproduced_pages: reports.reduce((n, report) => n + report.hydration.reproduced, 0),
+    run_errors: reports.reduce((n, report) => n + report.counts['run-errors'], 0),
+    outside_the_proofgraph: reports.reduce((n, report) => n + report.counts['outside-the-proofgraph'], 0),
+  };
+}
+
+export async function importCogniumJourneys({ source, fixtureRoot, suite, output, conformisRevision = null }) {
+  const lane = laneByName(JOURNEY_LANE);
+  assert.equal(suite.name, lane.suite, `the journey-pages lane reads suite ${lane.suite}`);
+  assertVariantPath(output, lane.name);
+  assert.ok(fs.existsSync(path.join(fixtureRoot, 'fixture-families.mjs')), 'fixture checkout is missing');
+  const { loadFixtureCases } = await import(pathToFileURL(path.join(fixtureRoot, 'fixture-families.mjs')).href);
+  const cases = journeyCases(loadFixtureCases(fixtureRoot), suite);
+  const { rows, subjects, reports: totals, first } = readJourneyReports(path.resolve(source), cases);
   const packVersions = Object.entries(first.lock.packs || {}).map(([id, version]) => `${id}@${version}`);
-  const totals = cases.map((testCase) => JSON.parse(fs.readFileSync(path.join(sourceDir, testCase.id, 'report.json'), 'utf8')));
   const exported = {
     schema_version: 2,
     product: 'Cognium',
@@ -179,17 +207,7 @@ export async function importCogniumJourneys({ source, fixtureRoot, suite, output
     source_artifact_sha256: sha256(JSON.stringify(subjects.map((item) => [item.subject, item.source_artifact_sha256]))),
     source_view: 'one subject per journey case: its declared steps pages, as built in the browser; findings on the site or on those pages are attributed to the case',
     flows: { source: 'subject-declaration', count: 0, names: [] },
-    capture: {
-      digest: subjects.map((item) => item.digest),
-      subjects: subjects.length,
-      fixture_pages: cases.reduce((n, testCase) => n + testCase.steps.length, 0),
-      hydrated_pages: sum('pages'),
-      support_pages: Math.max(0, sum('pages') - cases.reduce((n, testCase) => n + testCase.steps.length, 0)),
-      capture_misses: totals.reduce((n, report) => n + report.hydration['capture-misses'], 0),
-      reproduced_pages: totals.reduce((n, report) => n + report.hydration.reproduced, 0),
-      run_errors: totals.reduce((n, report) => n + report.counts['run-errors'], 0),
-      outside_the_proofgraph: totals.reduce((n, report) => n + report.counts['outside-the-proofgraph'], 0),
-    },
+    capture: journeyCapture(cases, subjects, totals),
     environment: {
       browser: `Chromium ${first.report.environment?.chromium}`,
       platform: first.report.environment?.platform,

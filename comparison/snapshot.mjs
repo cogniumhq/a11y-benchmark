@@ -50,6 +50,10 @@ export function cogniumRows(exported, cases, { suiteName, corpusRevision, laneNa
   assert.equal(exported.capture?.capture_misses, 0, 'Cognium export has incomplete capture dependencies');
   assert.equal(exported.capture?.run_errors, 0, 'Cognium export has run errors');
   assert.equal(exported.capture?.outside_the_proofgraph ?? 0, 0, 'Cognium export has records outside the proofgraph');
+  if (exported.journey_pages) {
+    assert.equal(exported.journey_pages.capture?.capture_misses, 0, 'Cognium export\'s journey subjects have incomplete capture dependencies');
+    assert.equal(exported.journey_pages.capture?.run_errors, 0, 'Cognium export\'s journey subjects have run errors');
+  }
   const rowById = new Map(exported.cases.map((row) => [row.id, row]));
   const rows = cases.map((testCase) => {
     const source = rowById.get(testCase.id);
@@ -60,6 +64,7 @@ export function cogniumRows(exported, cases, { suiteName, corpusRevision, laneNa
       imported: true,
       source_output_sha256: exported.source_artifact_sha256,
       ...(source.attribution ? { attribution: source.attribution } : {}),
+      ...(source.journey_pages ? { journey_pages: source.journey_pages } : {}),
     });
     assert.deepEqual(row.found_criteria, source.found_criteria);
     return row;
@@ -106,6 +111,7 @@ export function toolEntry({ id, label, version, result, startedAt, completedAt, 
       ...(result.exported.conformis ? { conformis: result.exported.conformis } : {}),
       ...(result.exported.explore ? { explore: result.exported.explore } : {}),
       ...(result.exported.subjects ? { subjects: result.exported.subjects } : {}),
+      ...(result.exported.journey_pages ? { journey_pages: result.exported.journey_pages } : {}),
     } : {
       kind: 'live-local-scan',
       ...(id === 'ibm' ? { rule_engine: ibmEngine } : {}),

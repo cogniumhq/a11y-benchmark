@@ -2,10 +2,12 @@
 //
 // Three things are pinned here:
 //   1. the default lane, `latest-browser-served`, changes only where its method says so:
-//      its inputs keep their bytes, and since #108 it scans at exploration depth 1, so its
-//      export differs from what the runner wrote before variants existed by the recorded
-//      depth (`explore`, `source_view`) and nothing else (expected-*-default.json were
-//      written by the master-branch code at dd0ff19 on these fixtures, at depth 0);
+//      its inputs keep their bytes; since #108 it scans at exploration depth 1, and it
+//      credits each journey case with what that case's own subject found, so its export
+//      differs from what the runner wrote before variants existed by the recorded depth
+//      (`explore`, `source_view`), the journey subjects (`journey_pages`) and the journey
+//      cases' rows, and nothing else (expected-*-default.json were written by the
+//      master-branch code at dd0ff19 on these fixtures, at depth 0 with no journey subjects);
 //   2. each variant writes only under its own lane name and says it is a variant;
 //   3. nothing pools a variant's rows into the default lane: not the runner, not the
 //      merge, not the diff and not the scorer.
@@ -20,7 +22,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import { scoreLane } from './comparable-lane.mjs';
-import { importCognium } from '../comparison/import-cognium.mjs';
+import { creditJourney, importCognium } from '../comparison/import-cognium.mjs';
 import { importCogniumJourneys, journeyRow } from '../comparison/import-cognium-journeys.mjs';
 import {
   DEFAULT_LANE, JOURNEY_SUBJECT_DIR, LANES, VARIANT_LANES, assertOneLane, bundleName,
@@ -54,11 +56,21 @@ function reportDir(edit = (report) => report, editGraph) {
   return dir;
 }
 
-async function exportFor(lane, edit, editGraph) {
+/** The journey subjects' reports, one directory per journey case, as the lane of record reads them. */
+function journeyReports(edit = () => {}) {
+  const dir = path.join(tmp(), 'journey-reports');
+  fs.cpSync(path.join(FIXTURE, 'journeys'), dir, { recursive: true });
+  fs.rmSync(path.join(dir, 'suite.json'));
+  edit(dir);
+  return dir;
+}
+
+async function exportFor(lane, edit, editGraph, { journeys = lane === DEFAULT_LANE ? journeyReports() : null } = {}) {
   const source = reportDir(edit, editGraph);
   const output = path.join(source, lane === DEFAULT_LANE ? 'out' : lane, 'export.json');
   const exported = await importCognium({
     source, fixtureRoot: ROOT, suite: read('suite.json'), output, conformisRevision: 'a'.repeat(40), lane,
+    journeys, journeySuite: read('journeys/suite.json'),
   });
   return { exported, text: fs.readFileSync(output, 'utf8') };
 }
@@ -142,17 +154,115 @@ test('the default lane\'s pinned inputs keep their bytes', () => {
   });
 });
 
-test('the default lane\'s Cognium export differs from the importer before variants only by its depth', async () => {
+test('the default lane\'s Cognium export differs from the importer before variants only by its method', async () => {
   const { exported, text } = await exportFor(DEFAULT_LANE);
   assert.equal('lane' in exported, false);
   assert.deepEqual(exported.explore, { depth: 1, recorded_by: 'report.json `explore`' });
-  assert.equal(exported.source_view, 'all declared comparison pages, as built in the browser, with state exploration depth 1');
-  // put the depth-0 method back and the bytes are the pre-variant export's
+  assert.equal(exported.source_view, 'all declared comparison pages, as built in the browser, with state exploration depth 1'
+    + '; each journey case also scanned as its own subject over its declared steps pages and credited to that case');
+  // put the depth-0, no-journey-subject method back and the bytes are the pre-variant export's
   const before = JSON.parse(text);
-  delete before.explore;
-  before.source_view = 'all declared comparison pages, as built in the browser';
   const expected = fs.readFileSync(path.join(FIXTURE, 'expected-export-default.json'), 'utf8');
+  const reference = JSON.parse(expected.replaceAll('<fixture-commit>', commit));
+  const journeyIds = new Set(before.journey_pages.subjects.map((item) => item.case));
+  assert.deepEqual([...journeyIds], ['journey-booking-broken', 'journey-booking-correct']);
+  const { loadFixtureCases } = await import(new URL('../fixture-families.mjs', import.meta.url).href);
+  const byId = new Map(loadFixtureCases(ROOT).map((testCase) => [testCase.id, testCase]));
+  before.cases = before.cases.map((row, index) => {
+    if (!journeyIds.has(row.id)) return row;
+    // a journey row is the pre-variant row credited with its own subject's row, and nothing else
+    const dir = path.join(FIXTURE, 'journeys', row.id);
+    const graphFile = ['proofgraph-all-pages.json', 'proofgraph.json'].map((name) => path.join(dir, name)).find((file) => fs.existsSync(file));
+    const own = journeyRow(byId.get(row.id), JSON.parse(fs.readFileSync(graphFile, 'utf8')));
+    assert.deepEqual(row, creditJourney(reference.cases[index], own));
+    return reference.cases[index];
+  });
+  delete before.explore;
+  delete before.journey_pages;
+  before.source_view = 'all declared comparison pages, as built in the browser';
   assert.equal(json(before).replaceAll(commit, '<fixture-commit>'), expected);
+});
+
+test('the default lane credits a journey case with what its own subject found, and keeps the two apart', async () => {
+  const { exported } = await exportFor(DEFAULT_LANE);
+  const reference = read('expected-export-default.json');
+  const broken = exported.cases.find(({ id }) => id === 'journey-booking-broken');
+  const before = reference.cases.find(({ id }) => id === 'journey-booking-broken');
+  assert.deepEqual(before.found_criteria, ['2.4.3']);
+  assert.deepEqual(broken.found_criteria, ['2.4.3', '3.2.3', '3.3.7']);
+  assert.deepEqual(broken.journey_pages, {
+    found_criteria: ['3.2.3', '3.3.7'],
+    automated_findings: 3,
+    manual_review_items: 1,
+    credited: ['3.2.3', '3.3.7'],
+    attribution: {
+      subject: 'a11y-benchmark-journey-pages-journey-booking-broken',
+      steps_pages: 5,
+      site_anchored_findings: 1,
+      page_anchored_findings: 2,
+    },
+  });
+  assert.equal(broken.automated_findings, before.automated_findings + 3);
+  assert.deepEqual(broken.review, before.review, 'the one-site scan\'s review is kept as it was');
+  // the corrected twin's own subject found nothing, so its row is the one-site scan's
+  const correct = exported.cases.find(({ id }) => id === 'journey-booking-correct');
+  assert.deepEqual(correct.found_criteria, reference.cases.find(({ id }) => id === 'journey-booking-correct').found_criteria);
+  assert.deepEqual(correct.journey_pages.found_criteria, []);
+  // the case list does not move
+  assert.deepEqual(exported.cases.map(({ id }) => id), reference.cases.map(({ id }) => id));
+  assert.deepEqual(exported.journey_pages.subjects.map(({ subject }) => subject), [
+    'a11y-benchmark-journey-pages-journey-booking-broken',
+    'a11y-benchmark-journey-pages-journey-booking-correct',
+  ]);
+  assert.equal(exported.journey_pages.explore, null);
+  assert.equal(exported.journey_pages.capture.run_errors, 0);
+});
+
+test('a corrected twin its own subject flags is not clean in the lane of record', async () => {
+  const flagged = journeyReports((dir) => {
+    const file = path.join(dir, 'journey-booking-correct/proofgraph.json');
+    const graph = JSON.parse(fs.readFileSync(file, 'utf8'));
+    graph.nodes.push({ obligation: 'wcag@2.2:3.2.3', anchorSet: { type: 'product', content: 'site' }, records: ['rx'] });
+    graph.witnesses = { ...graph.witnesses, rx: { verdict: 'deviation', control: 'AX-21/3.2.3', failing: [1] } };
+    fs.writeFileSync(file, JSON.stringify(graph));
+  });
+  const { exported } = await exportFor(DEFAULT_LANE, undefined, undefined, { journeys: flagged });
+  const correct = exported.cases.find(({ id }) => id === 'journey-booking-correct');
+  assert.ok(correct.found_criteria.includes('3.2.3'));
+  assert.deepEqual(correct.journey_pages.credited, ['3.2.3']);
+  const input = read('snapshot-input.json');
+  const { rows } = cogniumRows(placeholder(exported), input.cases,
+    { suiteName: DEFAULT_LANE, corpusRevision: input.corpus.revision, laneName: DEFAULT_LANE });
+  const row = rows.find(({ id }) => id === 'journey-booking-correct');
+  assert.equal(row.mode, 'safe');
+  assert.ok(row.matched_expected_criteria.includes('3.2.3'), 'a twin flagged by its subject reads as clean');
+});
+
+test('the default lane refuses an import without its journey subjects, or with another product version', async () => {
+  await assert.rejects(exportFor(DEFAULT_LANE, undefined, undefined, { journeys: null }),
+    /credits its 2 journey case\(s\) from one subject per journey case: pass the directory of their reports \(--journeys\)/);
+  await assert.rejects(exportFor(DEFAULT_LANE, undefined, undefined, {
+    journeys: journeyReports((dir) => fs.rmSync(path.join(dir, 'journey-booking-correct'), { recursive: true })),
+  }), /no report for journey case journey-booking-correct/);
+  const otherLock = (dir) => {
+    for (const id of ['journey-booking-broken', 'journey-booking-correct']) {
+      const file = path.join(dir, id, 'report.json');
+      const report = JSON.parse(fs.readFileSync(file, 'utf8'));
+      report['derived-from'].lock.packs['a11y/html'] = '9.9.9';
+      fs.writeFileSync(file, JSON.stringify(report));
+    }
+  };
+  await assert.rejects(exportFor(DEFAULT_LANE, undefined, undefined, { journeys: journeyReports(otherLock) }),
+    /another Conformis lock than the one-site scan/);
+  const explored = (dir) => {
+    const file = path.join(dir, 'journey-booking-broken', 'report.json');
+    fs.writeFileSync(file, JSON.stringify({ ...JSON.parse(fs.readFileSync(file, 'utf8')), explore: 1 }));
+  };
+  await assert.rejects(exportFor(DEFAULT_LANE, undefined, undefined, { journeys: journeyReports(explored) }),
+    /the journey subjects run without state exploration/);
+  // a variant has no journey subjects to credit
+  await assert.rejects(exportFor(EXPLORE, (report) => ({ ...report, explore: 2 }), undefined, { journeys: journeyReports() }),
+    /--journeys has nothing to do/);
 });
 
 test('the default lane\'s snapshot is byte-identical to the runner before variants', () => {
@@ -177,16 +287,23 @@ test('the default lane scans at depth 1 and refuses a report that records any ot
   await assert.rejects(exportFor(DEFAULT_LANE, (report) => ({ ...report, explore: 2 })), /this one records 2/);
 });
 
-test('the default lane\'s snapshot of a depth-1 export says it explored, and nothing else moves', async () => {
+test('the default lane\'s snapshot says it explored and names its journey subjects', async () => {
   const { exported } = await exportFor(DEFAULT_LANE);
   const snapshot = snapshotOf(placeholder(exported), DEFAULT_LANE);
   const reference = read('expected-snapshot-default.json');
   assert.equal('lane' in snapshot, false);
-  assert.deepEqual(snapshot.tools.cognium.source.explore, { depth: 1, recorded_by: 'report.json `explore`' });
-  assert.match(snapshot.tools.cognium.source.view, /state exploration depth 1$/);
-  delete snapshot.tools.cognium.source.explore;
-  snapshot.tools.cognium.source.view = reference.tools.cognium.source.view;
-  assert.equal(json(snapshot), json(reference));
+  const source = snapshot.tools.cognium.source;
+  assert.deepEqual(source.explore, { depth: 1, recorded_by: 'report.json `explore`' });
+  assert.match(source.view, /state exploration depth 1; each journey case also scanned as its own subject/);
+  assert.equal(source.journey_pages.subjects.length, 2);
+  for (const key of ['corpus', 'coverage']) assert.deepEqual(snapshot[key], reference[key], key);
+  // a case no journey subject scanned is exactly the row it was
+  for (const id of ['keyboard-div_button', 'keyboard-safe_native_button']) {
+    assert.deepEqual(snapshot.tools.cognium.cases.find((row) => row.id === id),
+      reference.tools.cognium.cases.find((row) => row.id === id), id);
+  }
+  const broken = snapshot.tools.cognium.cases.find((row) => row.id === 'journey-booking-broken');
+  assert.deepEqual(broken.journey_pages.credited, ['3.2.3', '3.3.7']);
 });
 
 // ------------------------------------------------------------------ 2. each variant under its own name
