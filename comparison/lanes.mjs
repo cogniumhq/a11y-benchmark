@@ -49,9 +49,19 @@ export const LANES = Object.freeze({
     // Cognium export (`explore`, `source_view`) and in its snapshot (`tools.cognium.source.explore`).
     // The direct tools have no such setting and are scanned exactly as before.
     explore: 1,
-    method: 'Cognium Conformis scans the 214 pages with state exploration at depth 1 (`--explore`); the report must record `explore: 1`. Depth 2 measured no gain over depth 1. The direct tools are unchanged.',
+    method: 'Cognium Conformis scans the 214 pages with state exploration at depth 1 (`--explore`); the report must record `explore: 1`. Depth 2 measured no gain over depth 1. Each journey case is also scanned as its own subject over its declared `steps` pages, without exploration and with no flows, and what that scan finds is credited to that case alone, beside what the 214-page scan found on it. The direct tools are unchanged.',
     subjects: 'one-site',
     subject: 'cognium/latest-browser-served-subject.yaml',
+    // The journey subjects are part of the lane of record. A journey case is one of the 214
+    // cases whatever scanned it, so the denominator does not move: its row is the union of
+    // what the one-site scan and its own subject found on it, and a corrected twin is clean
+    // only if neither reports a criterion it must not. The subjects are those of the
+    // journey-pages variant, scanned the same way (no exploration, no flows).
+    journeys: Object.freeze({
+      suite: 'latest-browser-served-journey-pages',
+      subject_dir: JOURNEY_SUBJECT_DIR,
+      explore: null,
+    }),
   }),
   'latest-browser-served-explore-1': Object.freeze({
     name: 'latest-browser-served-explore-1',
@@ -82,7 +92,7 @@ export const LANES = Object.freeze({
     name: 'latest-browser-served-journey-pages',
     variant_of: DEFAULT_LANE,
     label: 'Variant of latest-browser-served: each journey case scanned as its own subject over its declared steps pages',
-    description: 'VARIANT of latest-browser-served, never quoted as that lane: the 18 journey cases of the lane at the same corpus revision. Each journey case is its own subject whose entry points are the case\'s declared `steps` pages, with no flows; the broken and the corrected version of a journey are separate subjects, and no two journeys are pooled into one site. A finding the scan anchors to the site, or to any of the case\'s steps pages, is attributed to that case. Only Cognium Conformis is run.',
+    description: 'VARIANT of latest-browser-served, never quoted as that lane: the 18 journey cases of the lane at the same corpus revision. Each journey case is its own subject whose entry points are the case\'s declared `steps` pages, with no flows; the broken and the corrected version of a journey are separate subjects, and no two journeys are pooled into one site. A finding the scan anchors to the site, or to any of the case\'s steps pages, is attributed to that case. Only Cognium Conformis is run. The lane of record scans the same subjects and credits them case by case; this variant is those subjects alone.',
     change: 'subject shape: one subject per journey case over its declared `steps` pages, never pooled into one site',
     suite: 'latest-browser-served-journey-pages',
     tools: Object.freeze(['cognium']),

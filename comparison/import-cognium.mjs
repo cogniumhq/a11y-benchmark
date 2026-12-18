@@ -2,6 +2,7 @@
 //
 //   node import-cognium.mjs --source <report dir> --fixture-root <corpus checkout> \
 //        --out <export.json> [--suite latest-browser-served] [--conformis-revision <sha>]
+//        [--journeys <dir holding one report dir per journey case id>]
 //        [--lane latest-browser-served-explore-2 | latest-browser-served-explore-1]
 //
 // Every one-site lane names its exploration depth (lanes.mjs `explore`), and the report
@@ -16,6 +17,19 @@
 // export names its lane and is refused by a default-lane run.
 // In an explored lane, a finding anchored to `<case path>#s:<state hash>` is attributed to
 // its case page.
+//
+// JOURNEY SUBJECTS IN THE LANE OF RECORD. `latest-browser-served` also scans each journey
+// case as its own subject over its declared `steps` pages (lanes.mjs `journeys`; the
+// subjects and their command are the journey-pages variant's). `--journeys <dir>` names
+// the directory holding one report per journey case, as import-cognium-journeys.mjs reads
+// it, and the lane refuses an import without it. Each journey case's row is then the union
+// of what the one-site scan and its own subject found on it: found criteria, findings by
+// control (counts summed), review items. The row keeps what each found apart under
+// `journey_pages`, and the export records the subjects under `journey_pages`. The case
+// list and the denominator are the suite's: a journey case is one of the 214 whatever
+// scanned it. A corrected twin is clean only if neither scan reports a criterion it must
+// not. The journey reports must be of the same product version and browser build as the
+// one-site report. `review` and `review_criteria` stay the one-site scan's.
 // The journey-pages variant has one subject per journey: import-cognium-journeys.mjs.
 //
 // The report directory is what `npm run a11y:site -- --subject <subject> --live --out <dir>`
@@ -58,7 +72,8 @@ import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-import { DEFAULT_LANE, assertVariantPath, laneBlock, laneByName } from './lanes.mjs';
+import { journeyCapture, readJourneyReports } from './import-cognium-journeys.mjs';
+import { DEFAULT_LANE, assertVariantPath, journeyCases, laneBlock, laneByName } from './lanes.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 
@@ -67,7 +82,9 @@ function option(name, fallback) {
   return index >= 0 ? process.argv[index + 1] : fallback;
 }
 
-export async function importCognium({ source, fixtureRoot, suite, output, conformisRevision = null, lane = DEFAULT_LANE }) {
+export async function importCognium({
+  source, fixtureRoot, suite, output, conformisRevision = null, lane = DEFAULT_LANE, journeys = null, journeySuite = null,
+}) {
   const laneDef = laneByName(lane);
   assert.equal(laneDef.subjects, 'one-site', `${lane} has one subject per journey case: use import-cognium-journeys.mjs`);
   assertVariantPath(output, lane);
@@ -77,7 +94,8 @@ export async function importCognium({ source, fixtureRoot, suite, output, confor
   const report = JSON.parse(fs.readFileSync(path.join(sourceDir, 'report.json'), 'utf8'));
   const graphBytes = fs.readFileSync(path.join(sourceDir, 'proofgraph-all-pages.json'));
   const graph = JSON.parse(graphBytes);
-  const fixtureById = new Map(loadFixtureCases(fixtureRoot).map((fixture) => [fixture.id, fixture]));
+  const allFixtures = loadFixtureCases(fixtureRoot);
+  const fixtureById = new Map(allFixtures.map((fixture) => [fixture.id, fixture]));
   const cases = suite.case_ids.map((id) => {
     const fixture = fixtureById.get(id);
     assert.ok(fixture, `unknown comparison fixture: ${id}`);
@@ -101,11 +119,45 @@ export async function importCognium({ source, fixtureRoot, suite, output, confor
   // written by the site scan to a separate `beyondClaim` block (conformis `graphDocument`);
   // they are read on their own below and never enter these rows or their counts.
   const nodesByPage = wcagNodesByPage(graph.nodes, { foldStateAnchors: Boolean(laneDef.explore) });
-  const normalizedCases = cases.map((testCase) => {
+  let normalizedCases = cases.map((testCase) => {
     const nodes = nodesByPage.get(testCase.path) || [];
     assert.ok(nodes.length, `Cognium proofgraph has no WCAG nodes for declared page ${testCase.path}`);
     return normalizeCase(testCase, nodes, graph.witnesses, { classify: true });
   });
+
+  let journeyBlock = null;
+  const jSuite = laneDef.journeys
+    ? journeySuite ?? JSON.parse(fs.readFileSync(path.join(HERE, 'suites', `${laneDef.journeys.suite}.json`), 'utf8'))
+    : null;
+  // Only the journey cases this suite scores: a suite without any (a smoke subset, a test
+  // fixture) needs no journey reports, and a journey subject never adds a case to the suite.
+  const inSuite = new Set(suite.case_ids);
+  const jCases = jSuite
+    ? journeyCases(allFixtures, { ...jSuite, case_ids: jSuite.case_ids.filter((id) => inSuite.has(id)) })
+    : [];
+  if (!jCases.length) assert.equal(journeys, null, `no journey case of ${suite.name} is credited from journey subjects in ${lane}; --journeys has nothing to do`);
+  if (jCases.length) {
+    assert.ok(journeys, `${lane} credits its ${jCases.length} journey case(s) from one subject per journey case: pass the directory of their reports (--journeys)`);
+    assert.equal(jSuite.name, laneDef.journeys.suite, `${lane} reads its journey subjects from suite ${laneDef.journeys.suite}`);
+    const read = readJourneyReports(path.resolve(journeys), jCases);
+    const mainLock = report['derived-from']?.lock || {};
+    assert.deepEqual(read.first.lock, mainLock, 'the journey subjects ran another Conformis lock than the one-site scan; one lane run is one product version');
+    assert.equal(read.first.report.environment?.chromium, report.environment?.chromium, 'the journey subjects ran another browser build than the one-site scan');
+    const journeyById = new Map(read.rows.map((row) => [row.id, row]));
+    normalizedCases = normalizedCases.map((row) => (journeyById.has(row.id) ? creditJourney(row, journeyById.get(row.id)) : row));
+    journeyBlock = {
+      suite: jSuite.name,
+      explore: laneDef.journeys.explore,
+      source_view: 'one subject per journey case: its declared steps pages, as built in the browser; findings on the site or on those pages are credited to that case',
+      source_artifact_sha256: sha256(JSON.stringify(read.subjects.map((item) => [item.subject, item.source_artifact_sha256]))),
+      run: {
+        started_at: read.subjects.map((item) => item.started_at).sort()[0],
+        completed_at: read.subjects.map((item) => item.completed_at).sort().at(-1),
+      },
+      capture: journeyCapture(jCases, read.subjects, read.reports),
+      subjects: read.subjects.map(({ case: id, subject, pages, source_artifact_sha256 }) => ({ case: id, subject, pages, source_artifact_sha256 })),
+    };
+  }
   const beyondClaim = importBeyondClaim(graph.beyondClaim, cases);
 
   const lock = report['derived-from']?.lock || {};
@@ -125,9 +177,10 @@ export async function importCognium({ source, fixtureRoot, suite, output, confor
     fixture: { commit: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: fixtureRoot, encoding: 'utf8' }).trim() },
     ...(conformisRevision ? { conformis: { repository: 'cogniumhq/conformis', revision: conformisRevision } } : {}),
     source_artifact_sha256: `sha256:${crypto.createHash('sha256').update(graphBytes).digest('hex')}`,
-    source_view: laneDef.explore
+    source_view: (laneDef.explore
       ? `all declared comparison pages, as built in the browser, with state exploration depth ${laneDef.explore}`
-      : 'all declared comparison pages, as built in the browser',
+      : 'all declared comparison pages, as built in the browser')
+      + (journeyBlock ? '; each journey case also scanned as its own subject over its declared steps pages and credited to that case' : ''),
     ...(laneDef.explore ? { explore: { depth: report.explore, recorded_by: 'report.json `explore`' } } : {}),
     flows: { source: report.flows?.source ?? 'subject-declaration', count: 0, names: [] },
     capture: {
@@ -153,6 +206,7 @@ export async function importCognium({ source, fixtureRoot, suite, output, confor
       drivers: lock.drivers || {},
       datasets: lock.datasets || {},
     },
+    ...(journeyBlock ? { journey_pages: journeyBlock } : {}),
     cases: normalizedCases,
     ...(beyondClaim ? { beyond_claim: beyondClaim } : {}),
   };
@@ -164,6 +218,44 @@ export async function importCognium({ source, fixtureRoot, suite, output, confor
   fs.mkdirSync(path.dirname(path.resolve(output)), { recursive: true });
   fs.writeFileSync(path.resolve(output), `${JSON.stringify(exported, null, 2)}\n`);
   return exported;
+}
+
+const sha256 = (bytes) => `sha256:${crypto.createHash('sha256').update(bytes).digest('hex')}`;
+
+/**
+ * A journey case's row in the lane of record: what the one-site scan found on its page, and
+ * what its own subject found, as one row. Found criteria are the union; findings are merged by
+ * control (criteria unioned, counts summed, so a deviation both scans saw counts twice);
+ * review items are summed. `journey_pages` keeps what the subject found on its own, so a
+ * reader can tell which scan credited the case. `review` stays the one-site scan's: the
+ * journey importer does not carry one.
+ */
+export function creditJourney(row, journeyRow) {
+  const byRule = new Map(row.findings.map((finding) => [finding.rule, { ...finding, criteria: [...finding.criteria] }]));
+  for (const finding of journeyRow.findings) {
+    const item = byRule.get(finding.rule);
+    if (item) {
+      item.count += finding.count;
+      item.criteria = [...new Set([...item.criteria, ...finding.criteria])].sort();
+    } else {
+      byRule.set(finding.rule, { ...finding, criteria: [...finding.criteria] });
+    }
+  }
+  const findings = [...byRule.values()].sort((a, b) => a.rule.localeCompare(b.rule));
+  return {
+    ...row,
+    automated_findings: row.automated_findings + journeyRow.automated_findings,
+    manual_review_items: row.manual_review_items + journeyRow.manual_review_items,
+    found_criteria: [...new Set([...row.found_criteria, ...journeyRow.found_criteria])].sort(),
+    findings,
+    journey_pages: {
+      found_criteria: journeyRow.found_criteria,
+      automated_findings: journeyRow.automated_findings,
+      manual_review_items: journeyRow.manual_review_items,
+      credited: journeyRow.found_criteria.filter((criterion) => !row.found_criteria.includes(criterion)),
+      attribution: journeyRow.attribution,
+    },
+  };
 }
 
 function wcagNodesByPage(graphNodes, { foldStateAnchors = false } = {}) {
@@ -292,12 +384,18 @@ if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.ar
   if (lane.variant_of) assert.equal(option('--suite'), undefined, `--suite is fixed by lane ${lane.name}`);
   const conformisRevision = option('--conformis-revision', null);
   if (!source || !fixtureRoot || !output) {
-    console.error('usage: node import-cognium.mjs --source <report dir> --fixture-root <corpus> --out <export.json> [--suite <name> | --lane <variant>] [--conformis-revision <sha>]');
+    console.error('usage: node import-cognium.mjs --source <report dir> --fixture-root <corpus> --out <export.json> [--suite <name> | --lane <variant>] [--conformis-revision <sha>] [--journeys <dir of per-journey-case report dirs>]');
     process.exit(2);
   }
   if (conformisRevision) assert.match(conformisRevision, /^[a-f0-9]{40}$/, 'Conformis revision must be a 40-character commit');
   const suite = JSON.parse(fs.readFileSync(path.join(HERE, 'suites', `${suiteName}.json`), 'utf8'));
-  const exported = await importCognium({ source, fixtureRoot: path.resolve(fixtureRoot), suite, output, conformisRevision, lane: lane.name });
+  const journeys = option('--journeys', null);
+  const exported = await importCognium({ source, fixtureRoot: path.resolve(fixtureRoot), suite, output, conformisRevision, lane: lane.name, journeys });
   console.log(`wrote ${output}: ${exported.cases.length} pages, ${exported.version}`);
+  if (exported.journey_pages) {
+    const credited = exported.cases.filter((row) => row.journey_pages?.credited.length);
+    console.log(`journey subjects: ${exported.journey_pages.subjects.length}, credited a criterion the one-site scan did not find on ${credited.length} case(s)`
+      + `${credited.length ? `: ${credited.map((row) => `${row.id} +${row.journey_pages.credited.join(',')}`).join('; ')}` : ''}`);
+  }
   console.log(beyondClaimLine(exported));
 }
