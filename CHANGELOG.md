@@ -5,6 +5,17 @@ machine-readable manifest and schema versions are recorded with every release.
 
 ## Unreleased
 
+### Comparison method
+
+- The published `latest-browser-served` lane scans Cognium Conformis with
+  state exploration at depth 1 (`--explore`, #108). `import-cognium.mjs` now
+  requires the report to record `explore: 1` for this lane, attributes a finding
+  in an explored state (`<case path>#s:<hash>`) to its case, and records the
+  depth in the export and snapshot, so a bundle states that it explored.
+  Earlier bundles of this lane were scanned at depth 0. The direct tools are
+  unchanged. The `latest-browser-served-explore-1` variant is now redundant and
+  is kept only so exports already made under that name stay readable.
+
 ### Corrected ground truth
 
 - `color-chart_series_color_only` now routes WCAG 1.4.1 to human judgement

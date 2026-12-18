@@ -2,14 +2,20 @@
 //
 //   node import-cognium.mjs --source <report dir> --fixture-root <corpus checkout> \
 //        --out <export.json> [--suite latest-browser-served] [--conformis-revision <sha>]
-//        [--lane latest-browser-served-explore-1 | latest-browser-served-explore-2]
+//        [--lane latest-browser-served-explore-2 | latest-browser-served-explore-1]
 //
-// `--lane latest-browser-served-explore-1|2` imports a report of that exploration VARIANT
-// (lanes.mjs): the same subject scanned with `--explore=2`. The report must record
-// that depth itself (`explore: 2`); an operator's word is not enough, because a live
-// run whose probe may not click ignores `--explore` and would pass a depth-0 run off
-// as the variant. The export names its lane and is refused by a default-lane run.
-// The default lane refuses a report made with state exploration for the same reason.
+// Every one-site lane names its exploration depth (lanes.mjs `explore`), and the report
+// must record exactly that depth itself; an operator's word is not enough, because a live
+// run whose probe may not click ignores `--explore` and would pass a depth-0 run off as an
+// explored one. The lane of record, `latest-browser-served`, scans at depth 1 (`--explore`,
+// #108), so it needs `explore: 1` and refuses a depth-0 report as well as a depth-2 one. Its
+// export says so (`explore`, `source_view`) and carries no lane block, as before.
+// `--lane latest-browser-served-explore-2` imports the depth-2 VARIANT (`--explore=2`);
+// `--lane latest-browser-served-explore-1` is kept so exports already made under that name
+// stay readable, and is redundant now that the lane of record runs at that depth. A variant
+// export names its lane and is refused by a default-lane run.
+// In an explored lane, a finding anchored to `<case path>#s:<state hash>` is attributed to
+// its case page.
 // The journey-pages variant has one subject per journey: import-cognium-journeys.mjs.
 //
 // The report directory is what `npm run a11y:site -- --subject <subject> --live --out <dir>`

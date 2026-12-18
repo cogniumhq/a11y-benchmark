@@ -17,8 +17,10 @@
 //   - check/comparable-lane.mjs refuses variant rows when scoring the published lane.
 //
 // The default lane's own output is not touched by any of this: a snapshot or export
-// of `latest-browser-served` carries no `lane` block and is byte-identical to what
-// the runner wrote before variants existed (check/comparison-lanes.test.mjs).
+// of `latest-browser-served` carries no `lane` block. Since #108 the lane of record
+// scans at state exploration depth 1, and its export differs from what the runner
+// wrote before variants existed by that recorded depth and nothing else
+// (check/comparison-lanes.test.mjs).
 //
 // This module has no dependencies, so the corpus checks can load it without the
 // comparison tool tree installed.
@@ -41,7 +43,13 @@ export const LANES = Object.freeze({
     variant_of: null,
     suite: DEFAULT_LANE,
     tools: null,
-    explore: null,
+    // The lane of record scans with state exploration at depth 1 (`--explore`), and its
+    // import requires the report to record that depth (#108). Bundles of this lane made
+    // before this change were scanned at depth 0; a bundle states its depth in the
+    // Cognium export (`explore`, `source_view`) and in its snapshot (`tools.cognium.source.explore`).
+    // The direct tools have no such setting and are scanned exactly as before.
+    explore: 1,
+    method: 'Cognium Conformis scans the 214 pages with state exploration at depth 1 (`--explore`); the report must record `explore: 1`. Depth 2 measured no gain over depth 1. The direct tools are unchanged.',
     subjects: 'one-site',
     subject: 'cognium/latest-browser-served-subject.yaml',
   }),
@@ -49,7 +57,8 @@ export const LANES = Object.freeze({
     name: 'latest-browser-served-explore-1',
     variant_of: DEFAULT_LANE,
     label: 'Variant of latest-browser-served: Cognium Conformis with state exploration depth 1',
-    description: 'VARIANT of latest-browser-served, never quoted as that lane: the same corpus revision, the same 214 pages in the same order and the same subject declaration, scanned by Cognium Conformis with state exploration at depth 1 (`--explore`). Only Cognium Conformis is run: the direct tools have no such setting.',
+    description: 'VARIANT of latest-browser-served, never quoted as that lane: the same corpus revision, the same 214 pages in the same order and the same subject declaration, scanned by Cognium Conformis with state exploration at depth 1 (`--explore`). Only Cognium Conformis is run: the direct tools have no such setting. Redundant since latest-browser-served itself scans at depth 1 (#108); kept so exports already made under this name stay importable and readable.',
+    redundant_since: 'latest-browser-served scans at depth 1 (#108)',
     change: 'scanner setting: state exploration depth 1 (`--explore`)',
     suite: DEFAULT_LANE,
     tools: Object.freeze(['cognium']),

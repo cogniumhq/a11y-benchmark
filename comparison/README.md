@@ -19,6 +19,7 @@ corpus asserts, and a tool's output never changes a case's expected result.
 | IBM rule engine | `accessibility-checker` downloads its rules at run time unless told otherwise. The archive list it read on 2026-10-13 (`accessibility-checker-engine` 4.0.29, the `@next` tag) and the engine that list selects for checker 4.0.34 (`accessibility-checker-engine` 4.0.27, archive `13July2026`) are locked packages, served to the checker on 127.0.0.1 |
 | Adapter configuration and native-rule-to-WCAG mapping | `run.mjs`, summarized per tool in `pins.json` |
 | Cognium Conformis subject | `cognium/latest-browser-served-subject.yaml`: the 214 entry pages, no flows |
+| Cognium Conformis exploration depth | `lanes.mjs` (`explore: 1`): the lane scans with `--explore`, and the importer refuses a report that does not record `explore: 1` |
 | Cognium Conformis revision | `pins.json` (`28f9e14d…`, packs `a11y/html@1.2.1` + `tech/html-aria@1.2.1`, browser driver 0.9.13) |
 
 ## What is recorded, not pinned
@@ -48,12 +49,23 @@ node comparison/run.mjs --fixture-root <corpus> --out out/direct \
 # Cognium Conformis (needs the private repository at the pinned revision)
 node <corpus>/serve.mjs --host 127.0.0.1 --port 4173 &
 npm run a11y:site -- --subject <this repo>/comparison/cognium/latest-browser-served-subject.yaml \
-  --live --out out/cognium-report                      # inside cogniumhq/conformis
+  --live --explore --out out/cognium-report            # inside cogniumhq/conformis
 node comparison/import-cognium.mjs --source out/cognium-report --fixture-root <corpus> \
   --out out/cognium-export.json --conformis-revision <commit>
 node comparison/run.mjs --fixture-root <corpus> --out out/cognium \
   --tools cognium --cognium-export out/cognium-export.json
 ```
+
+**State exploration (#108).** The lane scans Cognium Conformis at state
+exploration depth 1: after a page loads, each control that opens a state is
+used once and the state it opens is evaluated too. The report must record
+`explore: 1` itself, and the importer refuses one that records any other depth,
+including none. A finding anchored to `<case path>#s:<state hash>` is attributed
+to its case. The export says how it was made (`explore`, `source_view`), and so
+does the snapshot (`tools.cognium.source.explore`), so a bundle states its
+depth. Bundles of this lane published before this change were scanned at depth
+0 and their exports carry no `explore`. Depth 2 measured no gain over depth 1 on
+this lane. The direct tools have no such setting and run as before.
 
 `import-cognium.mjs` reads the report's A/AA view (`nodes`, `witnesses`) into
 `cases`. AAA candidates the subject did not adopt are in the report's separate
@@ -122,8 +134,8 @@ are defined in [`lanes.mjs`](lanes.mjs) (`node comparison/lanes.mjs list`).
 
 | Lane | What changes | Pages | Subject |
 |---|---|---|---|
-| `latest-browser-served` | nothing: the published lane | 214 | `cognium/latest-browser-served-subject.yaml` |
-| `latest-browser-served-explore-1` | state exploration depth 1 (`--explore`) | the same 214, same order | the same subject |
+| `latest-browser-served` | nothing: the published lane (state exploration depth 1 since #108) | 214 | `cognium/latest-browser-served-subject.yaml` |
+| `latest-browser-served-explore-1` | state exploration depth 1 (`--explore`); **redundant**, the published lane now runs at this depth, kept so exports already made under this name stay readable | the same 214, same order | the same subject |
 | `latest-browser-served-explore-2` | state exploration depth 2 (`--explore=2`) | the same 214, same order | the same subject |
 | `latest-browser-served-journey-pages` | each journey case is its own subject over its declared `steps` pages | the lane's 18 journey cases | `cognium/journey-pages/<case id>.yaml`, one per case |
 
@@ -163,7 +175,8 @@ What keeps them apart:
 - `run.mjs --lane <variant>` writes `<out>/<variant>/comparison.json`, never
   `<out>/comparison.json`, with a `lane` block that names the variant, the lane
   it varies and how it may be quoted. Without `--lane`, the run and its output
-  are byte for byte what they were before variants existed.
+  are what they were before variants existed, except that the Cognium export
+  records the lane's exploration depth.
 - An export carries its lane. A run of one lane refuses an export of another,
   and an importer refuses to write a variant's export outside a path named for
   it.
@@ -173,13 +186,13 @@ What keeps them apart:
 - [`check/comparable-lane.mjs`](../check/comparable-lane.mjs) refuses rows of a
   variant when it scores this lane.
 
-**Exploration variants.** Each importer requires the report itself to record
-the lane's exact depth (`explore: 1` or `explore: 2`); the operator's word is
-not enough. A live run whose inventory probe may not click on the subject's
-host ignores `--explore` and would pass a depth-0 run off as a variant. In an
-exploration lane, an anchor of `<case path>#s:<state hash>` is attributed to its
-case page. The default lane keeps exact page matching and refuses a report that
-records any state exploration.
+**Exploration depth.** Every one-site lane requires the report itself to
+record the lane's exact depth (`explore: 1` for the published lane and
+`latest-browser-served-explore-1`, `explore: 2` for
+`latest-browser-served-explore-2`); the operator's word is not enough. A live
+run whose inventory probe may not click on the subject's host ignores
+`--explore` and would pass a depth-0 run off as an explored one. An anchor of
+`<case path>#s:<state hash>` is attributed to its case page.
 
 **journey pages.** The subjects are generated from the pinned corpus's
 `journeys.json` (`node comparison/lanes.mjs write-journey-subjects
