@@ -2,7 +2,7 @@
   "$schema": "./schemas/sources.schema.json",
   "format": "cognium-a11y-sources",
   "format_version": "1.0.0",
-  "generated": "2026-12-14",
+  "generated": "2026-12-21",
   "policy": {
     "refresh": "node refresh-sources.mjs --check reports drift; --apply re-derives the vendored snapshots. The scheduled workflow pushes only the refresh branch, asks for a pull request, and never pushes to the default branch.",
     "fail_closed": "An upstream that returns 404 or 410, or whose declared licence string has changed, stops the refresh. The stale snapshot is kept and a maintainer resolves it by hand.",
@@ -78,8 +78,8 @@
         "notice": "THIRD_PARTY_NOTICES.md"
       },
       "upstream": {
-        "sha256": "sha256:96e35a88406215268f34f76364e7e72538fa94ce0dbd81553b6d1bb814b899a3",
-        "fetched": "2026-12-14"
+        "sha256": "sha256:b80945e7bb4194dfcd702320c7bbd9ba1d4b38ae6507ce85f507393d80bf1e67",
+        "fetched": "2026-12-21"
       }
     }
   ]
