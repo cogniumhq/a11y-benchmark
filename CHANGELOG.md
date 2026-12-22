@@ -23,6 +23,14 @@ machine-readable manifest and schema versions are recorded with every release.
   so a corrected twin is clean only if neither flags it. The subject's own
   result is kept under `journey_pages`. The direct tools do not scan the
   journey subjects.
+- The `latest-browser-served-journey-pages` variant may declare each journey
+  case's own flow (`flows`, conformis#2055). `import-cognium-journeys.mjs`
+  reads a report that ran flows only if it ran exactly the flows its case
+  declares, attributes a finding in a state of that flow to the case, and
+  counts it apart (`attribution.flow_anchored_findings`). A report that ran no
+  flows is read as before. The lane of record's journey subjects are
+  unchanged: they declare no flows, and `import-cognium.mjs --journeys` still
+  refuses a report that ran some.
 
 ### Corrected ground truth
 

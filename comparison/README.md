@@ -89,6 +89,17 @@ The journey reports must come from the same product version and browser build
 as the one-site report, and the import refuses the lane without them. The
 direct tools are not run on the journey subjects.
 
+**Declared flows (journey-pages variant only).** Each journey case names a
+keyboard flow beside its pages (`flows`, `journeys/<journey>/<variant>/flows.yaml`).
+A scan of the journey-pages variant may declare it: the scanner copies the
+case's file beside the subject it writes and names it as the subject's
+`flows.file`. `import-cognium-journeys.mjs` then reads the report only if it ran
+exactly the flows the case declares, and attributes a finding in a state of that
+flow (`<flow name>#<state>`) to the case, counted apart as
+`attribution.flow_anchored_findings`. The lane of record's journey subjects
+declare no flows, and `import-cognium.mjs --journeys` still refuses a report
+that ran some.
+
 `import-cognium.mjs` reads the report's A/AA view (`nodes`, `witnesses`) into
 `cases`. AAA candidates the subject did not adopt are in the report's separate
 `beyondClaim` block; the importer exports them under `beyond_claim` and prints
