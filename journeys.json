@@ -1,10 +1,11 @@
 {
   "description": "Multi-page task fixtures. Carries criteria that cannot be expressed on a single page: 3.2.3, 3.2.4, 3.2.6 and 3.3.7 are about the relationship between pages. Each case is a SET of pages with an entry point, not one page.",
-  "generated": "2026-12-17",
+  "generated": "2026-12-22",
   "counts": {
     "journeys": 9,
     "cases": 18,
-    "pages": 75
+    "pages": 75,
+    "flows": 18
   },
   "cases": [
     {
@@ -19,6 +20,7 @@
         "journeys/booking/broken/step3.html",
         "journeys/booking/broken/help.html"
       ],
+      "flows": "journeys/booking/broken/flows.yaml",
       "surface": "web",
       "journey": "high-stakes",
       "ui_state": "default",
@@ -55,6 +57,7 @@
         "journeys/booking/correct/done.html",
         "journeys/booking/correct/help.html"
       ],
+      "flows": "journeys/booking/correct/flows.yaml",
       "surface": "web",
       "journey": "high-stakes",
       "ui_state": "default",
@@ -88,6 +91,7 @@
         "journeys/signin/broken/step1.html",
         "journeys/signin/broken/help.html"
       ],
+      "flows": "journeys/signin/broken/flows.yaml",
       "surface": "web",
       "journey": "auth-challenge",
       "ui_state": "default",
@@ -121,6 +125,7 @@
         "journeys/signin/correct/done.html",
         "journeys/signin/correct/help.html"
       ],
+      "flows": "journeys/signin/correct/flows.yaml",
       "surface": "web",
       "journey": "auth-challenge",
       "ui_state": "default",
@@ -155,6 +160,7 @@
         "journeys/consistent-help/broken/step3.html",
         "journeys/consistent-help/broken/help.html"
       ],
+      "flows": "journeys/consistent-help/broken/flows.yaml",
       "surface": "web",
       "journey": "help",
       "ui_state": "default",
@@ -190,6 +196,7 @@
         "journeys/consistent-help/correct/step3.html",
         "journeys/consistent-help/correct/help.html"
       ],
+      "flows": "journeys/consistent-help/correct/flows.yaml",
       "surface": "web",
       "journey": "help",
       "ui_state": "default",
@@ -223,6 +230,7 @@
         "journeys/destructive/broken/step1.html",
         "journeys/destructive/broken/help.html"
       ],
+      "flows": "journeys/destructive/broken/flows.yaml",
       "surface": "web",
       "journey": "destructive",
       "ui_state": "default",
@@ -256,6 +264,7 @@
         "journeys/destructive/correct/step2.html",
         "journeys/destructive/correct/help.html"
       ],
+      "flows": "journeys/destructive/correct/flows.yaml",
       "surface": "web",
       "journey": "destructive",
       "ui_state": "default",
@@ -288,6 +297,7 @@
         "journeys/consent/broken/step1.html",
         "journeys/consent/broken/help.html"
       ],
+      "flows": "journeys/consent/broken/flows.yaml",
       "surface": "web",
       "journey": "consent",
       "ui_state": "default",
@@ -320,6 +330,7 @@
         "journeys/consent/correct/step1.html",
         "journeys/consent/correct/help.html"
       ],
+      "flows": "journeys/consent/correct/flows.yaml",
       "surface": "web",
       "journey": "consent",
       "ui_state": "default",
@@ -353,6 +364,7 @@
         "journeys/navigate/broken/step2.html",
         "journeys/navigate/broken/help.html"
       ],
+      "flows": "journeys/navigate/broken/flows.yaml",
       "surface": "web",
       "journey": "navigate",
       "ui_state": "default",
@@ -387,6 +399,7 @@
         "journeys/navigate/correct/sitemap.html",
         "journeys/navigate/correct/help.html"
       ],
+      "flows": "journeys/navigate/correct/flows.yaml",
       "surface": "web",
       "journey": "navigate",
       "ui_state": "default",
@@ -420,6 +433,7 @@
         "journeys/signup/broken/step2.html",
         "journeys/signup/broken/help.html"
       ],
+      "flows": "journeys/signup/broken/flows.yaml",
       "surface": "web",
       "journey": "auth-signup",
       "ui_state": "default",
@@ -455,6 +469,7 @@
         "journeys/signup/correct/done.html",
         "journeys/signup/correct/help.html"
       ],
+      "flows": "journeys/signup/correct/flows.yaml",
       "surface": "web",
       "journey": "auth-signup",
       "ui_state": "default",
@@ -489,6 +504,7 @@
         "journeys/checkout/broken/step2.html",
         "journeys/checkout/broken/help.html"
       ],
+      "flows": "journeys/checkout/broken/flows.yaml",
       "surface": "web",
       "journey": "commerce",
       "ui_state": "default",
@@ -524,6 +540,7 @@
         "journeys/checkout/correct/done.html",
         "journeys/checkout/correct/help.html"
       ],
+      "flows": "journeys/checkout/correct/flows.yaml",
       "surface": "web",
       "journey": "commerce",
       "ui_state": "default",
@@ -557,6 +574,7 @@
         "journeys/session/broken/step1.html",
         "journeys/session/broken/help.html"
       ],
+      "flows": "journeys/session/broken/flows.yaml",
       "surface": "web",
       "journey": "session",
       "ui_state": "default",
@@ -591,6 +609,7 @@
         "journeys/session/correct/done.html",
         "journeys/session/correct/help.html"
       ],
+      "flows": "journeys/session/correct/flows.yaml",
       "surface": "web",
       "journey": "session",
       "ui_state": "default",

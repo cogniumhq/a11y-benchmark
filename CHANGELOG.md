@@ -37,6 +37,24 @@ machine-readable manifest and schema versions are recorded with every release.
   submission with an error message that fails to identify the input.
   Comparisons should pin the corpus revision: this correction removes five
   automated assertions and five corresponding corrected-control assertions.
+### Journey flows
+
+- Each of the 18 journey cases now ships a declared keyboard flow beside its
+  pages (`journeys/<journey>/<variant>/flows.yaml`) and names it in a new
+  `flows` field in `journeys.json`. A flow walks the case's own steps by
+  keyboard: it opens the entry page, Tabs to named controls, types invented
+  data, and presses Enter to move between steps. Each flow names its
+  `process`. The four journeys that commit (booking and checkout:
+  financial; destructive and signup: data) also declare `commits` with the
+  state captured just before the committing action. Only the corrected
+  destructive twin declares `reversible`, because its page offers an undo
+  window. The format is the subject flows file Cognium Conformis loads
+  (`flows.file`, `a11y:url --flows`, conformis#2363). Before this change, a
+  tool that reads declared journeys had nothing to read on these cases
+  (conformis#2055). No page, criterion or expectation changed. The
+  journeys family digest changed, so pin the corpus revision when comparing
+  results across this change.
+
 ### Corrected journey evidence
 
 - Remove the WCAG 3.2.3 checkout assertion. Every step in the checkout
