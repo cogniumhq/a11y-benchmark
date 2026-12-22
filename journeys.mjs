@@ -421,9 +421,223 @@ document.getElementById('confirm-cancel').addEventListener('submit', (event) => 
   },
 ];
 
+// ---------------------------------------------------------------------------
+// Declared keyboard flows: how to walk each journey (conformis#2055 decision 1).
+//
+// A case's `steps` say WHICH pages a journey is. They do not say how a person
+// moves through it, so a tool that reads a declared journey (a flow-reading
+// check, or one that needs to know where a process commits) had nothing to read
+// on these cases and abstained. Each case now also ships `flows.yaml` beside its
+// pages, and names it in `flows`.
+//
+// FORMAT. The flows file format Cognium Conformis loads from a subject
+// declaration (`flows.file`) and from `a11y:url --flows` (conformis #2363):
+// `flows:` is a list, each flow has a `name`, the absolute URL path of its first
+// `page`, and `steps` that begin by opening that page. Steps are keyboard only
+// (`key`, `type`, `wait-for`, `capture-state`); nothing is clicked. The file
+// carries no `subject:`, so any subject that scans one case may declare it, and
+// a tool that copies it beside a generated subject sets its own.
+//
+// THE PAGES ARE NOT CHANGED. Every selector addresses the pages exactly as the
+// generator above writes them: ids that were already there, a control's own
+// text, and the `aria-current="page"` link each step's navigation already marks
+// (a step is identified as loaded by that link, never by a new hook). Same rule
+// as state-drivers.json (#46): a corpus that edits its fixtures to be easier to
+// drive has made its own cases easier to detect.
+//
+// WHAT A FLOW DECLARES BEYOND THE STEPS, and only where the page says it:
+//   process   the name of the multi-step process (3.3.7 is about "the same
+//             process"). The twins share one name.
+//   commits   3.3.4's declaration that the process commits (`kind`: legal,
+//             financial, data or test), naming the state captured just before
+//             the committing action (`final`) and, where the fixture offers it,
+//             `reversible: true`. Whether a process commits is not in markup, so
+//             a tool that tests 3.3.4 needs it declared. The defect half and its
+//             twin declare the same kind and final; only the destructive twin
+//             declares `reversible`, because its fixed page offers an undo
+//             window and the defect page says there is none.
+// A flow never asserts a criterion's result. `criteria` lists what the journey
+// is about, both halves alike.
+// ---------------------------------------------------------------------------
+const TAB_MAX = 20;
+const tab = (focused, name) => ({ key: 'Tab', 'repeat-until': name == null ? { focused, max: TAB_MAX } : { focused, name, max: TAB_MAX } });
+const enter = { key: 'Enter' };
+const type = (text) => ({ type: text });
+const state = (name) => ({ 'capture-state': name });
+// A step's own navigation marks it with aria-current; done pages say so with role=status
+const onStep = (file) => ({ 'wait-for': { selector: `nav a[aria-current="page"][href="${file}"]`, 'or-settle-ms': 3000 } });
+const onStatus = { 'wait-for': { selector: '[role=status]', 'or-settle-ms': 3000 } };
+const EMAIL = 'traveller@example.com';
+const CARD = '4111111111111111';
+
+/** One journey's flow for one variant: its page, process, commits and steps. */
+const FLOWS = {
+  booking: {
+    process: 'book-a-seat',
+    commits: { kind: 'financial', final: 'before-book' },
+    broken: [
+      state('start'), tab('a', 'Start'), enter, onStep('step1.html'),
+      state('search'), tab('button', 'Continue'), enter, onStep('step2.html'),
+      state('details'), tab('#em2'), type(EMAIL), tab('button', 'Continue'), enter, onStep('step3.html'),
+      tab('button', 'Book'), state('before-book'),
+    ],
+    correct: [
+      state('start'), tab('a', 'Start'), enter, onStep('step1.html'),
+      state('search'), tab('button', 'Continue'), enter, onStep('step2.html'),
+      state('details'), tab('button', 'Continue'), enter, onStep('step3.html'),
+      state('review'), tab('button', 'Confirm and pay GBP 42.00'), state('before-book'),
+    ],
+  },
+  signin: {
+    process: 'sign-in',
+    broken: [
+      tab('#u'), type(EMAIL), tab('#p'), type('correct-horse-battery'), tab('#c'), type('x7Qv2b'),
+      state('credentials'), tab('button', 'Sign in'), enter, onStep('step1.html'),
+      tab('#o'), type('123456'), state('code'), tab('button', 'Verify'), enter, state('verify-pressed'),
+    ],
+    correct: [
+      tab('#u'), type(EMAIL), tab('#p'), type('correct-horse-battery'),
+      state('credentials'), tab('button', 'Sign in'), enter, onStep('step1.html'),
+      tab('#o'), type('123456'), state('code'), tab('button', 'Verify'), enter, onStatus, state('signed-in'),
+    ],
+  },
+  'consistent-help': {
+    process: 'consistent-help',
+    broken: 'walk', correct: 'walk',
+    walk: [
+      state('start'), tab('a', 'Continue'), enter, onStep('step1.html'),
+      state('search'), tab('a', 'Continue'), enter, onStep('step2.html'),
+      state('details'), tab('a', 'Continue'), enter, onStep('step3.html'),
+      state('review'), tab('a[href="help.html"]'), enter, onStep('help.html'), state('help'),
+    ],
+  },
+  destructive: {
+    process: 'cancel-a-booking',
+    commits: { kind: 'data', final: 'before-cancel' },
+    broken: [
+      state('bookings'), tab('#cancel-booking'), state('before-cancel'),
+      enter, { 'wait-for': { 'or-settle-ms': 400 } }, state('cancelled'),
+    ],
+    correct: [
+      state('bookings'), tab('#cancel-review'), enter, onStep('step1.html'),
+      state('confirm'), tab('button', 'Yes, cancel BA117'), state('before-cancel'),
+      enter, { 'wait-for': { selector: '#cancel-undo', 'or-settle-ms': 3000 } }, state('cancelled'),
+    ],
+    // the fixed page offers "Undo this cancellation within 24 hours"; the defect page has no undo
+    reversible: { correct: true },
+  },
+  consent: {
+    process: 'cookie-consent',
+    broken: [
+      state('banner'), tab('button', 'Accept all'), state('accept-focused'),
+      tab('a', 'Continue'), enter, onStep('step1.html'), state('search'),
+    ],
+    correct: [
+      state('dialog'), tab('button', 'Reject optional cookies'), state('reject-focused'),
+      enter, { 'wait-for': { gone: { selector: 'dialog' }, 'or-settle-ms': 3000 } }, state('dismissed'),
+      tab('a', 'Continue'), enter, onStep('step1.html'), state('search'),
+    ],
+  },
+  navigate: {
+    process: 'find-a-page',
+    broken: [
+      state('start'), tab('a', 'Flights'), enter, onStep('step1.html'),
+      state('search'), tab('a', 'Air travel'), enter, onStep('step2.html'), state('details'),
+    ],
+    correct: [
+      state('start'), tab('#q'), type('flights'), enter, onStep('step1.html'),
+      state('search'), tab('a', 'Flight details'), enter, onStep('step2.html'), state('details'),
+    ],
+  },
+  signup: {
+    process: 'create-an-account',
+    commits: { kind: 'data', final: 'before-create' },
+    broken: [
+      tab('#e'), type(EMAIL), state('email'), tab('button', 'Continue'), enter, onStep('step1.html'),
+      tab('#e2'), type(EMAIL), tab('#n'), type('A Traveller'), tab('button', 'Continue'), state('before-create'),
+      enter, onStep('step2.html'), state('start-again'),
+    ],
+    correct: [
+      tab('#e'), type(EMAIL), state('email'), tab('button', 'Continue'), enter, onStep('step1.html'),
+      state('details'), tab('button', 'Continue'), enter, onStep('step2.html'),
+      state('review'), tab('button', 'Create account'), state('before-create'),
+    ],
+  },
+  checkout: {
+    process: 'checkout',
+    commits: { kind: 'financial', final: 'before-pay' },
+    broken: [
+      state('basket'), tab('a', 'Pay now'), enter, onStep('step1.html'),
+      tab('#ad'), type('1 Example Street'), tab('#cd'), type(CARD), tab('button', 'Pay GBP 42.00'), state('before-pay'),
+    ],
+    correct: [
+      state('basket'), tab('a', 'Continue to payment'), enter, onStep('step1.html'),
+      tab('#cd'), type(CARD), state('payment'), tab('button', 'Continue'), enter, onStep('step2.html'),
+      state('review'), tab('button', 'Pay GBP 42.00'), state('before-pay'),
+    ],
+  },
+  session: {
+    process: 'session-details',
+    broken: [
+      state('details'), tab('button', 'Continue'), enter, onStep('step1.html'),
+      state('expired'), tab('a', 'Start again'), enter, onStep('index.html'), state('restarted'),
+    ],
+    correct: [
+      state('details'), tab('button', 'Continue'), enter, onStep('step1.html'),
+      state('warned'), tab('button', 'Give me more time'), enter, state('extended'),
+      tab('button', 'Continue'), enter, onStatus, state('continued'),
+    ],
+  },
+};
+
+/** The declared flow of one case, in the flows format (one flow per case). */
+function flowOf(j, variant) {
+  const spec = FLOWS[j.id];
+  if (!spec) throw new Error(`journey ${j.id} declares no flow`);
+  const body = spec[variant] === 'walk' ? spec.walk : spec[variant];
+  const page = `/journeys/${j.id}/${variant}/index.html`;
+  const flow = {
+    name: `${j.id}-${variant}`,
+    page,
+    process: spec.process,
+    criteria: j.sc,
+    ...(spec.commits ? { commits: { ...spec.commits, ...(spec.reversible?.[variant] ? { reversible: true } : {}) } } : {}),
+    steps: [{ open: page }, ...body],
+  };
+  // a flow that names a `final` it never captures, or a page it never opens, is a generator bug
+  const captured = flow.steps.filter((s) => 'capture-state' in s).map((s) => s['capture-state']);
+  if (flow.commits && !captured.includes(flow.commits.final)) throw new Error(`${flow.name}: commits.final ${flow.commits.final} is not captured`);
+  if (new Set(captured).size !== captured.length) throw new Error(`${flow.name}: a state name is captured twice`);
+  return flow;
+}
+
+// YAML by hand, no dependency: block style for the flow, flow style for a step.
+// JSON strings and numbers are valid YAML scalars, so every scalar is JSON.
+const scalar = (v) => JSON.stringify(v);
+const inline = (v) => (v && typeof v === 'object' && !Array.isArray(v)
+  ? `{ ${Object.entries(v).map(([k, x]) => `${k}: ${inline(x)}`).join(', ')} }`
+  : Array.isArray(v) ? `[${v.map(inline).join(', ')}]` : scalar(v));
+function flowsYaml(j, variant, flow) {
+  return [
+    `# ${j.label} — ${variant}: the declared keyboard flow of journey-${j.id}-${variant}.`,
+    '# Generated by journeys.mjs; do not edit. Format: Cognium Conformis subject flows',
+    '# (`flows.file`, `a11y:url --flows`). The pages are not changed to suit it.',
+    'flows:',
+    `  - name: ${scalar(flow.name)}`,
+    `    page: ${scalar(flow.page)}`,
+    `    process: ${scalar(flow.process)}`,
+    `    criteria: ${inline(flow.criteria)}`,
+    ...(flow.commits ? [`    commits: ${inline(flow.commits)}`] : []),
+    '    steps:',
+    ...flow.steps.map((s) => `      - ${inline(s)}`),
+    '',
+  ].join('\n');
+}
+
 fs.rmSync(DIR, { recursive: true, force: true });
 
 const cases = [];
+const flowCount = { flows: 0, steps: 0 };
 for (const j of JOURNEYS) {
   for (const variant of ['broken', 'correct']) {
     const dir = path.join(DIR, j.id, variant);
@@ -436,6 +650,10 @@ for (const j of JOURNEYS) {
       const render = variant === 'correct' ? shellFocused : shell;
       fs.writeFileSync(path.join(dir, file), header + render(title, navHtml, main));
     }
+    const flow = flowOf(j, variant);
+    fs.writeFileSync(path.join(dir, 'flows.yaml'), flowsYaml(j, variant, flow));
+    flowCount.flows += 1;
+    flowCount.steps += flow.steps.length;
     cases.push({
       id: `journey-${j.id}-${variant}`,
       mode: variant === 'broken' ? 'tp' : 'safe',
@@ -443,6 +661,8 @@ for (const j of JOURNEYS) {
       // a journey is a SET of pages; a scanner must follow it, not grade one page
       entry: `journeys/${j.id}/${variant}/index.html`,
       steps: j.steps[variant].map(([f]) => `journeys/${j.id}/${variant}/${f}`),
+      // how to walk it by keyboard: the flows file beside the pages (conformis#2055)
+      flows: `journeys/${j.id}/${variant}/flows.yaml`,
       surface: 'web',
       journey: j.journey,
       ui_state: 'default',
@@ -482,6 +702,7 @@ fs.writeFileSync(path.join(ROOT, 'journeys.json'), JSON.stringify({
   counts: {
     journeys: JOURNEYS.length, cases: cases.length,
     pages: cases.reduce((n, c) => n + c.steps.length, 0),
+    flows: flowCount.flows,
   },
   cases,
 }, null, 2) + '\n');
@@ -491,3 +712,4 @@ console.log(`${JOURNEYS.length} journeys → ${cases.length} cases, ${cases.redu
 console.log(`journey types: ${[...new Set(JOURNEYS.map((j) => j.journey))].join(', ')}`);
 console.log(`criteria: ${scs.join(' ')}`);
 console.log(`of which single-page-impossible: 3.2.3, 3.2.4, 3.2.6, 3.3.7`);
+console.log(`declared flows: ${flowCount.flows} (${flowCount.steps} steps), one per case, in each case's flows.yaml`);

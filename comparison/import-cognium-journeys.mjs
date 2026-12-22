@@ -5,7 +5,7 @@
 //
 // Each journey case of the lane is its own subject (`cognium/journey-pages/<case id>.yaml`,
 // written by `node lanes.mjs write-journey-subjects`): its entry points are the case's
-// declared `steps` pages, with no flows. `<source>/<case id>/` is what
+// declared `steps` pages, and it may declare the case's own flow (below). `<source>/<case id>/` is what
 //
 //   npm run a11y:site -- --subject <subject.yaml> --live --out <source>/<case id>
 //
@@ -22,9 +22,18 @@
 //
 // It keeps what import-cognium.mjs keeps (control ids, mapped criteria, counts, the number
 // of abstaining records) and refuses what it refuses: run errors, page-build failures,
-// capture misses, non-reproduced pages, records outside the proofgraph, flows, a report of
+// capture misses, non-reproduced pages, records outside the proofgraph, a report of
 // another subject and a missing case. The export names its lane, and a run of the default
 // lane refuses it.
+//
+// Declared flows (conformis#2055). A journey case may name a keyboard flow beside its pages
+// (`flows`, journeys.mjs). This variant's scan may declare it: the scanner copies the case's
+// file beside the subject it writes and names it as the subject's `flows.file`. A report that
+// ran flows is read only if it ran exactly the flows its case declares, by name, and only
+// where the caller allows flows (`readJourneyReports(..., { flows: fixtureRoot })`): the lane
+// of record's journey subjects still declare none, and still refuse a report that ran some.
+// A finding anchored to a state of the case's own flow (`<flow name>#<state>`) is attributed
+// to that case, and counted apart (`attribution.flow_anchored_findings`).
 
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
@@ -56,9 +65,23 @@ function allPagesGraph(dir, report) {
   return fs.readFileSync(path.join(dir, 'proofgraph.json'));
 }
 
-/** One journey case's row: every WCAG finding on the site or on its steps pages. */
-export function journeyRow(testCase, graph) {
+/**
+ * The names of the flows a journey case declares in its flows file, or none. The file is
+ * the corpus's own generated YAML (journeys.mjs), read by its `- name:` lines so the
+ * harness needs no YAML parser.
+ */
+export function declaredFlowNames(testCase, fixtureRoot) {
+  if (!testCase.flows) return [];
+  const text = fs.readFileSync(path.join(fixtureRoot, testCase.flows), 'utf8');
+  const names = [...text.matchAll(/^ {2}- name: (.+)$/gm)].map(([, name]) => (name.startsWith('"') ? JSON.parse(name) : name.trim()));
+  assert.ok(names.length, `${testCase.id}: ${testCase.flows} declares no flow`);
+  return names.sort();
+}
+
+/** One journey case's row: every WCAG finding on the site, on its steps pages, or in a state of its own declared flow. */
+export function journeyRow(testCase, graph, { flowNames = [] } = {}) {
   const steps = new Set(testCase.steps);
+  const ownFlow = (anchor) => flowNames.includes(anchor.split('#')[0]) && anchor.includes('#');
   const grouped = new Map();
   const reviewRecords = new Set();
   const anchorOf = new Map(); // record id -> { anchor, count }, each record once
@@ -67,9 +90,9 @@ export function journeyRow(testCase, graph) {
     const criterion = /^wcag@2\.2:(\d+\.\d+\.\d+)$/.exec(String(node.obligation || ''))?.[1];
     const page = node.anchorSet?.type === 'product' ? node.anchorSet.content : null;
     if (!criterion || !page) continue;
-    const anchor = page === 'site' ? 'site' : 'page';
-    assert.ok(anchor === 'site' || steps.has(page),
-      `${testCase.id}: a WCAG node is anchored to ${page}, which is not one of the case's declared steps`);
+    const anchor = page === 'site' ? 'site' : ownFlow(page) ? 'flow' : 'page';
+    assert.ok(anchor !== 'page' || steps.has(page),
+      `${testCase.id}: a WCAG node is anchored to ${page}, which is not one of the case's declared steps or a state of its declared flow`);
     nodes += 1;
     for (const recordId of node.records || []) {
       const witness = graph.witnesses?.[recordId];
@@ -109,6 +132,7 @@ export function journeyRow(testCase, graph) {
       steps_pages: testCase.steps.length,
       site_anchored_findings: countAt('site'),
       page_anchored_findings: countAt('page'),
+      ...(flowNames.length ? { flow_anchored_findings: countAt('flow') } : {}),
     },
   };
 }
@@ -118,10 +142,11 @@ export function journeyRow(testCase, graph) {
  * variant's import and by the lane of record, which credits these subjects case by case
  * (import-cognium.mjs `--journeys`). Refuses what the variant always refused: a missing case,
  * a report of another subject, run errors, page-build failures, capture misses, non-reproduced
- * pages, records outside the proofgraph, flows, state exploration, and two product versions or
- * browser builds in one run.
+ * pages, records outside the proofgraph, state exploration, and two product versions or
+ * browser builds in one run. Flows are refused unless `flows` names the corpus checkout, and
+ * then a report must have run exactly the flows its case declares.
  */
-export function readJourneyReports(sourceDir, cases) {
+export function readJourneyReports(sourceDir, cases, { flows = null } = {}) {
   const subjects = [];
   const rows = [];
   const reports = [];
@@ -138,7 +163,13 @@ export function readJourneyReports(sourceDir, cases) {
     assert.equal(report.hydration?.['capture-misses'], 0, `${testCase.id}: Cognium report has incomplete capture dependencies`);
     assert.equal(report.hydration?.reproduced, report.hydration?.pages, `${testCase.id}: Cognium report has non-reproducible pages`);
     assert.ok(report.hydration?.pages >= testCase.steps.length, `${testCase.id}: the report built fewer pages than the case declares steps`);
-    assert.equal(report.flows?.count ?? 0, 0, `${testCase.id}: this lane declares no flows; the report ran some`);
+    const ran = report.flows?.count ?? 0;
+    const flowNames = ran ? declaredFlowNames(testCase, flows ?? '') : [];
+    if (ran) {
+      assert.ok(flows, `${testCase.id}: this lane declares no flows; the report ran some`);
+      assert.deepEqual([...(report.flows.names || [])].sort(), flowNames,
+        `${testCase.id}: the report ran flows ${JSON.stringify(report.flows.names)}, the case declares ${JSON.stringify(flowNames)}`);
+    }
     assert.ok(!report.explore, `${testCase.id}: the journey subjects run without state exploration; the report used it`);
     const lock = report['derived-from']?.lock || {};
     if (first) {
@@ -148,7 +179,7 @@ export function readJourneyReports(sourceDir, cases) {
       first = { report, lock, dir };
     }
     const graphBytes = allPagesGraph(dir, report);
-    rows.push(journeyRow(testCase, JSON.parse(graphBytes)));
+    rows.push(journeyRow(testCase, JSON.parse(graphBytes), { flowNames }));
     reports.push(report);
     subjects.push({
       case: testCase.id,
@@ -188,7 +219,9 @@ export async function importCogniumJourneys({ source, fixtureRoot, suite, output
   assert.ok(fs.existsSync(path.join(fixtureRoot, 'fixture-families.mjs')), 'fixture checkout is missing');
   const { loadFixtureCases } = await import(pathToFileURL(path.join(fixtureRoot, 'fixture-families.mjs')).href);
   const cases = journeyCases(loadFixtureCases(fixtureRoot), suite);
-  const { rows, subjects, reports: totals, first } = readJourneyReports(path.resolve(source), cases);
+  // this variant may declare each case's own flow (conformis#2055); the lane of record's journey subjects may not
+  const { rows, subjects, reports: totals, first } = readJourneyReports(path.resolve(source), cases, { flows: fixtureRoot });
+  const flowNames = totals.flatMap((report) => report.flows?.names || []).sort();
   const packVersions = Object.entries(first.lock.packs || {}).map(([id, version]) => `${id}@${version}`);
   const exported = {
     schema_version: 2,
@@ -206,7 +239,9 @@ export async function importCogniumJourneys({ source, fixtureRoot, suite, output
     ...(conformisRevision ? { conformis: { repository: 'cogniumhq/conformis', revision: conformisRevision } } : {}),
     source_artifact_sha256: sha256(JSON.stringify(subjects.map((item) => [item.subject, item.source_artifact_sha256]))),
     source_view: 'one subject per journey case: its declared steps pages, as built in the browser; findings on the site or on those pages are attributed to the case',
-    flows: { source: 'subject-declaration', count: 0, names: [] },
+    flows: flowNames.length
+      ? { source: 'case-declaration', count: flowNames.length, names: flowNames }
+      : { source: 'subject-declaration', count: 0, names: [] },
     capture: journeyCapture(cases, subjects, totals),
     environment: {
       browser: `Chromium ${first.report.environment?.chromium}`,

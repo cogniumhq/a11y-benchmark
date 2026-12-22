@@ -464,6 +464,48 @@ test('journey-pages: site-anchored and steps-page findings are attributed to the
     read('journeys/journey-booking-broken/proofgraph-all-pages.json')), /not one of the case's declared steps/);
 });
 
+/** The broken booking report as a scan that declared the case's own flow, with one finding in a state of it. */
+function withDeclaredFlow(source, names = ['booking-broken']) {
+  const dir = path.join(source, 'journey-booking-broken');
+  const reportFile = path.join(dir, 'report.json');
+  const report = JSON.parse(fs.readFileSync(reportFile, 'utf8'));
+  report.flows = { source: 'subject-declaration', file: 'journey-booking-broken.flows.yaml', count: names.length, names };
+  fs.writeFileSync(reportFile, JSON.stringify(report));
+  const graphFile = path.join(dir, 'proofgraph-all-pages.json');
+  const graph = JSON.parse(fs.readFileSync(graphFile, 'utf8'));
+  graph.nodes.push({ obligation: 'wcag@2.2:3.3.4', anchorSet: { type: 'product', content: 'booking-broken#before-book' }, records: ['f1'] });
+  graph.witnesses.f1 = { verdict: 'deviation', control: 'AX-21/3.3.4' };
+  fs.writeFileSync(graphFile, JSON.stringify(graph));
+}
+
+test('journey-pages: a scan that declared the case\'s own flow is read, and a finding in a state of it is the case\'s', async () => {
+  const exported = await journeyExport((source) => withDeclaredFlow(source));
+  const [broken, correct] = exported.cases;
+  assert.deepEqual(broken.found_criteria, ['3.2.3', '3.3.4', '3.3.7']);
+  assert.equal(broken.attribution.flow_anchored_findings, 1);
+  // the twin's scan declared no flow, so its row carries no flow count at all
+  assert.equal(correct.attribution.flow_anchored_findings, undefined);
+  assert.deepEqual(exported.flows, { source: 'case-declaration', count: 1, names: ['booking-broken'] });
+});
+
+test('journey-pages: refuses a flow the case does not declare, and the lane of record refuses any flow', async () => {
+  await assert.rejects(journeyExport((source) => withDeclaredFlow(source, ['open-date-picker'])),
+    /ran flows \["open-date-picker"\], the case declares \["booking-broken"\]/);
+  const broken = { id: 'journey-booking-broken', path: 'journeys/booking/broken/index.html',
+    steps: ['journeys/booking/broken/index.html', 'journeys/booking/broken/step2.html', 'journeys/booking/broken/help.html'] };
+  const graph = read('journeys/journey-booking-broken/proofgraph-all-pages.json');
+  graph.nodes.push({ obligation: 'wcag@2.2:3.3.4', anchorSet: { type: 'product', content: 'booking-broken#before-book' }, records: ['f1'] });
+  // with no declared flow, a flow state is not one of the case's pages
+  assert.throws(() => journeyRow(broken, graph), /not one of the case's declared steps or a state of its declared flow/);
+  // the lane of record's reader allows no flow at all
+  const source = path.join(tmp(), JOURNEYS);
+  fs.cpSync(path.join(FIXTURE, 'journeys'), source, { recursive: true });
+  withDeclaredFlow(source);
+  const { readJourneyReports } = await import('../comparison/import-cognium-journeys.mjs');
+  const cases = ['journey-booking-broken', 'journey-booking-correct'].map((id) => JSON.parse(fs.readFileSync(path.join(ROOT, 'journeys.json'), 'utf8')).cases.find((c) => c.id === id));
+  assert.throws(() => readJourneyReports(source, cases), /this lane declares no flows; the report ran some/);
+});
+
 async function journeyExport(edit = () => {}, output = null) {
   const source = path.join(tmp(), JOURNEYS);
   fs.cpSync(path.join(FIXTURE, 'journeys'), source, { recursive: true });
