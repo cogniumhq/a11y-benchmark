@@ -5,6 +5,15 @@ machine-readable manifest and schema versions are recorded with every release.
 
 ## Unreleased
 
+### New fixtures
+
+- Add a WCAG 2.4.2 whitespace-only page title pair (#155).
+  `static/empty_page_title_whitespace.html` holds a title element with only
+  whitespace, so tabs, history and page lists expose an empty page name;
+  `static/safe_page_title_whitespace.html` is the same landing page with a
+  descriptive title. The existing pair covers a missing title element; this
+  pair covers the present-but-empty shape (ACT rule 2779a5).
+
 ### Comparison method
 
 - The published `latest-browser-served` lane scans Cognium Conformis with
