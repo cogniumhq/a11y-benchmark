@@ -395,6 +395,23 @@ ${Array.from({ length: 12 }, (_, i) => `<p><button${i === 11 ? ' class="focus-ta
     documentTitle: 'Travel search results',
   },
   {
+    dir: 'static', file: 'empty_page_title_whitespace.html', expect: 'flag',
+    sc: ['2.4.2'], manual: [],
+    title: 'Example Tours landing page with a whitespace-only title',
+    note: 'The document holds a title element containing only spaces and a line break, so tabs, history and page lists expose an empty page name. Aligns with W3C ACT rule 2779a5 (HTML page has non-empty title). Expected instances: 1.',
+    body: `<p>Example Tours runs fictional day trips from Example City.</p>
+<p><a href="./safe_page_title_whitespace.html">The version with a descriptive title</a></p>`,
+    documentTitle: '   \n   ',
+  },
+  {
+    dir: 'static', file: 'safe_page_title_whitespace.html', expect: 'clean',
+    sc: ['2.4.2'], manual: [],
+    title: 'Example Tours landing page with a descriptive title',
+    note: 'Negative control for empty_page_title_whitespace.html. The same landing page carries a descriptive title element, so tabs, history and page lists can identify the page.',
+    body: `<p>Example Tours runs fictional day trips from Example City.</p>`,
+    documentTitle: 'Example Tours landing page',
+  },
+  {
     dir: 'static', file: 'text_low_contrast.html', expect: 'flag',
     sc: ['1.4.3'], manual: [],
     title: 'Low-contrast instructions',
