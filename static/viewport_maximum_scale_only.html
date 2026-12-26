@@ -1,0 +1,22 @@
+<!--
+  Viewport maximum-scale caps zoom below 200 percent
+  WCAG: 1.4.4
+  Expectation: a control SHOULD report this
+  Open quay timetable notice. The viewport meta sets only maximum-scale=1.5, with no user-scalable key, so zoom is capped below the 200 percent resize text requires; a combined maximum-scale and user-scalable=no page is viewport_no_zoom.html. Observable from the parsed viewport keys; aligns with WCAG 2.2 SC 1.4.4 and W3C ACT rule b4f0c3 (Meta viewport allows for zoom, Expectation 2). Expected instances: 1.
+-->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1.5">
+<title>Viewport maximum-scale caps zoom below 200 percent</title>
+<link rel="stylesheet" href="../fixture.css">
+</head>
+<body>
+<main>
+<h1>Viewport maximum-scale caps zoom below 200 percent</h1>
+<p>Open quay timetable notice for Example City harbour. Sailings are listed in the printed notice and on the quay board.</p>
+</main>
+<footer><p><a href="../index.html">Back to the index</a></p></footer>
+</body>
+</html>

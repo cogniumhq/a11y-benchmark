@@ -6,18 +6,18 @@
     "id": "cogniumhq/a11y-benchmark",
     "default_branch": "master"
   },
-  "generated": "2026-12-17",
+  "generated": "2026-12-26",
   "counts": {
     "families": 16,
-    "cases": 443
+    "cases": 445
   },
   "digest_policy": "SHA-256 of parsed family JSON with the top-level generated field removed, serialized with JSON.stringify.",
   "families": [
     {
       "id": "core",
       "file": "catalog.json",
-      "case_count": 179,
-      "content_sha256": "sha256:4eb3eee028bc3d5995cec28ba87e36f825afabd7741ba19f3b5d6c7a6d0c748c"
+      "case_count": 181,
+      "content_sha256": "sha256:cada5a710286f3351e887115f61dd5d5cef3766e16d41a4b821f1fb86d4ecd24"
     },
     {
       "id": "pipeline",

@@ -314,8 +314,8 @@
     "act_failed": 12,
     "act_passed": 9,
     "act_inapplicable": 9,
-    "local_tp": "static/viewport_no_zoom.html",
-    "local_safe": "static/safe_viewport.html",
+    "local_tp": "static/viewport_no_zoom.html static/viewport_maximum_scale_only.html",
+    "local_safe": "static/safe_viewport.html static/safe_viewport_maximum_scale.html",
     "guided": "",
     "ground_truth": "ACT + local"
   },

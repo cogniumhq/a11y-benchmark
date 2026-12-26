@@ -105,6 +105,15 @@ machine-readable manifest and schema versions are recorded with every release.
   loopback fault injection; the corrected result identifies the site-level
   problem and names pages that were not read. No external host is contacted.
 
+- A **static** pair for WCAG **1.4.4** (Resize Text):
+  `static/viewport_maximum_scale_only.html` sets only `maximum-scale=1.5` in
+  its viewport meta, with no `user-scalable` key, capping zoom below 200%;
+  `static/safe_viewport_maximum_scale.html` allows `maximum-scale=2`.
+  Ground truth follows
+  [WCAG 2.2 Understanding resize text](https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html)
+  and W3C ACT rule `b4f0c3`; `coverage.csv` had ACT failures and a single
+  combined-restriction pair.
+
 - A **static** pair for WCAG **1.4.6** (Contrast (Enhanced)):
   `static/text_contrast_enhanced_below.html` uses #767676 normal-size text on
   white (about 4.54:1), which clears 1.4.3 but misses the 7:1 enhanced threshold;
