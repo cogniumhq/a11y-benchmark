@@ -61,6 +61,7 @@ export const LANES = Object.freeze({
       suite: 'latest-browser-served-journey-pages',
       subject_dir: JOURNEY_SUBJECT_DIR,
       explore: null,
+      flows: null,
     }),
   }),
   'latest-browser-served-explore-1': Object.freeze({
@@ -92,11 +93,13 @@ export const LANES = Object.freeze({
     name: 'latest-browser-served-journey-pages',
     variant_of: DEFAULT_LANE,
     label: 'Variant of latest-browser-served: each journey case scanned as its own subject over its declared steps pages',
-    description: 'VARIANT of latest-browser-served, never quoted as that lane: the 18 journey cases of the lane at the same corpus revision. Each journey case is its own subject whose entry points are the case\'s declared `steps` pages, with no flows; the broken and the corrected version of a journey are separate subjects, and no two journeys are pooled into one site. A finding the scan anchors to the site, or to any of the case\'s steps pages, is attributed to that case. Only Cognium Conformis is run. The lane of record scans the same subjects and credits them case by case; this variant is those subjects alone.',
+    description: 'VARIANT of latest-browser-served, never quoted as that lane: the 18 journey cases of the lane at the same corpus revision. Each journey case is its own subject whose entry points are the case\'s declared `steps` pages; at a corpus revision whose journey cases declare a keyboard flow (`flows`), the scan may declare that flow and no other, and a finding in a state of it is attributed to the case. The broken and the corrected version of a journey are separate subjects, and no two journeys are pooled into one site. A finding the scan anchors to the site, or to any of the case\'s steps pages, is attributed to that case. Only Cognium Conformis is run. The lane of record scans the same subjects and credits them case by case; this variant is those subjects alone.',
     change: 'subject shape: one subject per journey case over its declared `steps` pages, never pooled into one site',
     suite: 'latest-browser-served-journey-pages',
     tools: Object.freeze(['cognium']),
     explore: null,
+    // conformis#2055: the case's own declared flow, when the scan declares it; never another
+    flows: 'case-declared',
     subjects: 'one-per-journey-case',
     subject_dir: JOURNEY_SUBJECT_DIR,
   }),
