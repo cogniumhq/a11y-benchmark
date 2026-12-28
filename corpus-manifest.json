@@ -6,7 +6,7 @@
     "id": "cogniumhq/a11y-benchmark",
     "default_branch": "master"
   },
-  "generated": "2026-12-17",
+  "generated": "2026-12-22",
   "counts": {
     "families": 16,
     "cases": 443
@@ -41,7 +41,7 @@
       "id": "journeys",
       "file": "journeys.json",
       "case_count": 18,
-      "content_sha256": "sha256:b6bc21f9b626c20fb892a08e41a56e7cbfaea73bcf4e6bbccc376a63da693799"
+      "content_sha256": "sha256:59f6846dfb61e961b36bdcb5805e94f7373ed668621b3570aa2b4ae80d02aea4"
     },
     {
       "id": "scenarios",
