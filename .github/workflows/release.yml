@@ -13,7 +13,7 @@ jobs:
     if: github.repository == 'cogniumhq/a11y-benchmark'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0
       - name: Fetch every public head and tag for the release privacy audit

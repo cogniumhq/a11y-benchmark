@@ -60,7 +60,7 @@ jobs:
       # writes core.sparseCheckout=true into the workspace's .git/config; a persistent self-hosted
       # runner keeps that workspace, so every later job on it checks out only that one file
       # (conformis#582: npm ci found no lockfile).
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           fetch-depth: 1
