@@ -480,6 +480,28 @@
       "notes": "Negative control for page_title_missing.html. The document title identifies the page purpose."
     },
     {
+      "id": "static-empty_page_title_whitespace",
+      "mode": "tp",
+      "path": "static/empty_page_title_whitespace.html",
+      "min_criteria": {
+        "2.4.2": 1
+      },
+      "must_not_report": [],
+      "derived_from_manual_rows": [],
+      "notes": "The document holds a title element containing only spaces and a line break, so tabs, history and page lists expose an empty page name. Aligns with W3C ACT rule 2779a5 (HTML page has non-empty title). Expected instances: 1."
+    },
+    {
+      "id": "static-safe_page_title_whitespace",
+      "mode": "safe",
+      "path": "static/safe_page_title_whitespace.html",
+      "min_criteria": {},
+      "must_not_report": [
+        "2.4.2"
+      ],
+      "derived_from_manual_rows": [],
+      "notes": "Negative control for empty_page_title_whitespace.html. The same landing page carries a descriptive title element, so tabs, history and page lists can identify the page."
+    },
+    {
       "id": "static-text_low_contrast",
       "mode": "tp",
       "path": "static/text_low_contrast.html",

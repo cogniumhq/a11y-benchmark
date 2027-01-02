@@ -698,8 +698,8 @@
     "act_failed": 9,
     "act_passed": 9,
     "act_inapplicable": 2,
-    "local_tp": "static/page_title_missing.html",
-    "local_safe": "static/safe_page_title.html",
+    "local_tp": "static/page_title_missing.html static/empty_page_title_whitespace.html",
+    "local_safe": "static/safe_page_title.html static/safe_page_title_whitespace.html",
     "guided": "",
     "ground_truth": "ACT + local"
   },
