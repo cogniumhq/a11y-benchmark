@@ -44,7 +44,7 @@ jobs:
             ' | git update-index --no-skip-worktree --no-assume-unchanged --stdin || true
           fi
 
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0
       - name: The checkout matches the tree
