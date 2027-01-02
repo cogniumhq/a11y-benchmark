@@ -326,6 +326,28 @@
       "notes": "Negative control for viewport_no_zoom.html."
     },
     {
+      "id": "static-viewport_maximum_scale_only",
+      "mode": "tp",
+      "path": "static/viewport_maximum_scale_only.html",
+      "min_criteria": {
+        "1.4.4": 1
+      },
+      "must_not_report": [],
+      "derived_from_manual_rows": [],
+      "notes": "Open quay timetable notice. The viewport meta sets only maximum-scale=1.5, with no user-scalable key, so zoom is capped below the 200 percent resize text requires; a combined maximum-scale and user-scalable=no page is viewport_no_zoom.html. Observable from the parsed viewport keys; aligns with WCAG 2.2 SC 1.4.4 and W3C ACT rule b4f0c3 (Meta viewport allows for zoom, Expectation 2). Expected instances: 1."
+    },
+    {
+      "id": "static-safe_viewport_maximum_scale",
+      "mode": "safe",
+      "path": "static/safe_viewport_maximum_scale.html",
+      "min_criteria": {},
+      "must_not_report": [
+        "1.4.4"
+      ],
+      "derived_from_manual_rows": [],
+      "notes": "Negative control for viewport_maximum_scale_only.html. The same open quay timetable notice allows zoom to 200 percent through maximum-scale=2, so it must not report 1.4.4 for this shape."
+    },
+    {
       "id": "static-img_no_alt",
       "mode": "tp",
       "path": "static/img_no_alt.html",

@@ -262,6 +262,22 @@ ${Array.from({ length: 12 }, (_, i) => `<p><button${i === 11 ? ' class="focus-ta
     body: `<p>This page does not restrict zoom.</p>`,
   },
   {
+    dir: 'static', file: 'viewport_maximum_scale_only.html', expect: 'flag',
+    sc: ['1.4.4'], manual: [],
+    title: 'Viewport maximum-scale caps zoom below 200 percent',
+    note: 'Open quay timetable notice. The viewport meta sets only maximum-scale=1.5, with no user-scalable key, so zoom is capped below the 200 percent resize text requires; a combined maximum-scale and user-scalable=no page is viewport_no_zoom.html. Observable from the parsed viewport keys; aligns with WCAG 2.2 SC 1.4.4 and W3C ACT rule b4f0c3 (Meta viewport allows for zoom, Expectation 2). Expected instances: 1.',
+    body: `<p>Open quay timetable notice for Example City harbour. Sailings are listed in the printed notice and on the quay board.</p>`,
+    viewport: 'width=device-width,initial-scale=1,maximum-scale=1.5',
+  },
+  {
+    dir: 'static', file: 'safe_viewport_maximum_scale.html', expect: 'clean',
+    sc: ['1.4.4'], manual: [],
+    title: 'Viewport maximum-scale allows 200 percent zoom',
+    note: 'Negative control for viewport_maximum_scale_only.html. The same open quay timetable notice allows zoom to 200 percent through maximum-scale=2, so it must not report 1.4.4 for this shape.',
+    body: `<p>Open quay timetable notice for Example City harbour. Sailings are listed in the printed notice and on the quay board.</p>`,
+    viewport: 'width=device-width,initial-scale=1,maximum-scale=2',
+  },
+  {
     dir: 'static', file: 'img_no_alt.html', expect: 'flag',
     sc: ['1.1.1'], manual: [],
     title: 'Images with no accessible name',
